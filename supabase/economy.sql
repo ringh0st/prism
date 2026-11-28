@@ -76,6 +76,11 @@ on conflict (id) do update set diamonds = excluded.diamonds, variant_id = exclud
 -- Stripe (Managed Payments) price per pack, from the Stripe dashboard (see PAYMENTS.md): set them with
 --   update public.diamond_packs set stripe_price_id = 'price_…' where id = 'diamonds-10';
 alter table public.diamond_packs add column if not exists stripe_price_id text unique;
+-- Slime Merge sells goo through the same checkout (supabase/slime_goo.sql): such a pack has goo and no diamonds.
+alter table public.diamond_packs add column if not exists goo integer not null default 0;
+alter table public.diamond_packs drop constraint if exists diamond_packs_diamonds_check;
+alter table public.diamond_packs drop constraint if exists diamond_packs_something_check;
+alter table public.diamond_packs add constraint diamond_packs_something_check check (diamonds >= 0 and goo >= 0 and diamonds + goo > 0);
 
 alter table public.diamond_packs enable row level security;
 drop policy if exists "Everyone reads diamond packs" on public.diamond_packs;
@@ -416,8 +421,9 @@ set search_path = public
 as $$
 declare
   v_diamonds integer;
+  v_goo integer;
 begin
-  select diamonds into v_diamonds from public.diamond_packs where id = p_pack_id;
+  select diamonds, goo into v_diamonds, v_goo from public.diamond_packs where id = p_pack_id;
   if v_diamonds is null then
     raise exception 'Unknown pack %', p_pack_id;
   end if;
@@ -427,7 +433,14 @@ begin
   if not found then
     return false; -- already processed (webhooks can be delivered twice)
   end if;
-  update public.profiles set diamonds = diamonds + v_diamonds where id = p_user_id;
+  if v_diamonds > 0 then
+    update public.profiles set diamonds = diamonds + v_diamonds where id = p_user_id;
+  end if;
+  -- A Slime Merge goo pack: the goo bought goes on the player's Slime ledger (slime_goo.sql), which the game reads.
+  if v_goo > 0 then
+    insert into public.slime_goo_bought (user_id, goo) values (p_user_id, v_goo)
+    on conflict (user_id) do update set goo = public.slime_goo_bought.goo + excluded.goo, updated_at = now();
+  end if;
   return true;
 end;
 $$;
@@ -440,6 +453,7 @@ set search_path = public
 as $$
 declare
   v_purchase public.purchases;
+  v_goo integer;
 begin
   update public.purchases set status = 'refunded', updated_at = now()
     where id = p_order_id and status = 'paid'
@@ -448,6 +462,10 @@ begin
     return false;
   end if;
   update public.profiles set diamonds = greatest(0, diamonds - v_purchase.diamonds) where id = v_purchase.user_id;
+  select goo into v_goo from public.diamond_packs where id = v_purchase.pack_id;
+  if v_goo > 0 then
+    update public.slime_goo_bought set goo = greatest(0, goo - v_goo), updated_at = now() where user_id = v_purchase.user_id;
+  end if;
   return true;
 end;
 $$;

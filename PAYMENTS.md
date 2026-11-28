@@ -144,3 +144,30 @@ After `npm run ios`, in Xcode select the **App** target → **Signing & Capabili
 4. If the buttons show "…", the products didn't load: check step A (agreement), the Product IDs, and that the capability from step E is on.
 
 This part was written without an iPhone or an Apple account to test on, so the first sandbox purchase is the real test. If it fails, the function logs in Supabase (Edge Functions → apple-purchase → Logs) say why.
+
+## Slime Merge goo
+
+Slime Merge (slime.lumipals.app) sells goo through this same checkout and the same webhooks, so there is nothing new to deploy beyond step 3 below. Players must be signed in (Rinimini Games account, the same as Lumipals). Goo is only for looks in Slime Merge.
+
+1. **Database:** in Supabase → SQL Editor, run `supabase/slime_goo.sql` (after economy.sql; safe to run again). It adds the three goo packs, the `slime_goo_bought` table, and the purchase functions that credit goo.
+2. **Stripe products** (Product catalog → + Add product, one-off prices, tax category for digital game items / in-game currency):
+
+   | Product name | Price | Pack id |
+   | --- | --- | --- |
+   | Slime Merge · 1,000 goo | €0.99 | `goo-1000` |
+   | Slime Merge · 6,000 goo | €4.99 | `goo-6000` |
+   | Slime Merge · 13,000 goo | €9.99 | `goo-13000` |
+
+   Then save each price ID:
+
+   ```sql
+   update public.diamond_packs set stripe_price_id = 'price_…' where id = 'goo-1000';
+   update public.diamond_packs set stripe_price_id = 'price_…' where id = 'goo-6000';
+   update public.diamond_packs set stripe_price_id = 'price_…' where id = 'goo-13000';
+   ```
+
+   While `PAYMENTS_PROVIDER` is still Lemon Squeezy, make the three products there too and save their variant IDs the same way (`set variant_id = '…'`).
+3. **Deploy the functions again** (Actions → Deploy Supabase functions → Run workflow): `create-checkout` now lets Slime Merge's buyers go back to slime.lumipals.app.
+4. Test in test mode with the card `4242 4242 4242 4242`. The goo appears in Slime Merge's shop within a few seconds of coming back.
+
+A pack whose price ID isn't set yet shows "That pack is not available" and nothing is charged. A full refund in Stripe takes the goo back.

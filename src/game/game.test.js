@@ -1419,3 +1419,14 @@ test('gift Pals: every player with a first Pal gets them once, the same on the s
   const sql = readFileSync(new URL('../../supabase/guest_save.sql', import.meta.url), 'utf8');
   assert.ok(sql.includes(`foreach v_id in array array[${GIFT_PALS.map((id) => `'${id}'`).join(', ')}]`), 'claim_gift_pals gives the same Pals');
 });
+
+test('the purchase functions in slime_goo.sql are the same as in economy.sql', () => {
+  const functions = (file) => {
+    const sql = readFileSync(new URL(`../../supabase/${file}`, import.meta.url), 'utf8');
+    const start = sql.indexOf('create or replace function public.grant_purchase(');
+    const end = sql.indexOf('$$;', sql.indexOf('create or replace function public.refund_purchase(')) + 3;
+    return sql.slice(start, end);
+  };
+  assert.ok(functions('slime_goo.sql').includes('slime_goo_bought'));
+  assert.equal(functions('slime_goo.sql'), functions('economy.sql'));
+});

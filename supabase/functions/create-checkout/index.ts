@@ -1,4 +1,4 @@
-// Creates a checkout page for a diamond pack and returns its URL. Called by the game's store; requires a signed-in
+// Creates a checkout page for a diamond pack (or a Slime Merge goo pack) and returns its URL. Called by the game's store; requires a signed-in
 // player (Supabase verifies the JWT). The PAYMENTS_PROVIDER secret picks who sells: "stripe" (Stripe Managed
 // Payments, the merchant of record) or, until it shuts down on 31 March 2027, "lemonsqueezy" (the default).
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -10,10 +10,13 @@ const LEMONSQUEEZY_STORE_ID = '523117';
 const STRIPE_API_VERSION = '2026-04-22.dahlia';
 
 // Players may only be sent back to the game's own site after paying (the old GitHub address still works).
-const ALLOWED_RETURN_PREFIXES = ['https://lumipals.app/', 'https://ringh0st.github.io/prism/'];
+const ALLOWED_RETURN_PREFIXES = ['https://lumipals.app/', 'https://ringh0st.github.io/prism/', 'https://slime.lumipals.app/'];
 // The game turns ?checkout=… into its store route (src/lib/checkoutReturn.js); a #fragment can get lost on the way.
 const DEFAULT_RETURN_URL = 'https://lumipals.app/play/?checkout=thanks';
 const CANCEL_URL = 'https://lumipals.app/play/?checkout=cancel';
+// Slime Merge sells goo packs through this same checkout; its buyers go back to Slime Merge.
+const SLIME_URL = 'https://slime.lumipals.app/';
+const cancelUrlFor = (returnUrl: string) => (returnUrl.startsWith(SLIME_URL) ? `${SLIME_URL}?checkout=cancel` : CANCEL_URL);
 
 type Pack = { id: string; variant_id: string | null; stripe_price_id: string | null };
 type Buyer = { id: string; email?: string };
@@ -26,7 +29,7 @@ async function stripeCheckout(pack: Pack, buyer: Buyer, redirectUrl: string): Pr
     'line_items[0][quantity]': '1',
     'managed_payments[enabled]': 'true',
     success_url: redirectUrl,
-    cancel_url: CANCEL_URL,
+    cancel_url: cancelUrlFor(redirectUrl),
     client_reference_id: buyer.id,
     // Read back by stripe-webhook to know whose account to credit (also on the payment, for refunds).
     'metadata[user_id]': buyer.id,
