@@ -33,7 +33,7 @@ export default function Cover({ bookId }) {
           <span className="pal right" dangerouslySetInnerHTML={{ __html: coverPal(book, right) }} />
         </span>
         <span className="studio">
-          Rinny’s Games <small>v{APP_VERSION}</small>
+          Rinimini Games <small>v{APP_VERSION}</small>
         </span>
       </div>
       <div className="cover-inside" aria-hidden="true" />

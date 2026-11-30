@@ -153,13 +153,6 @@
   line-height: 1;
 }
 
-.rinny {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-soft);
-  animation: rise 500ms var(--ease-pop) 1.3s both;
-}
-
 .word {
   display: flex;
   font-size: clamp(48px, 15vw, 76px);

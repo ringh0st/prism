@@ -229,7 +229,7 @@ export default function App() {
 
   if (phase === 'splash') {
     return (
-      <div className="splash" onClick={() => setPhase('home')} role="dialog" aria-label="Marbles, a Rinny's Games production. Tap to skip.">
+      <div className="splash" onClick={() => setPhase('home')} role="dialog" aria-label="Marbles, a Rinimini Games production. Tap to skip.">
         <div className="splash-marbles" aria-hidden="true">
           <span className="m m1" />
           <span className="m m2" />
@@ -239,9 +239,9 @@ export default function App() {
         <p className="splash-tag">The old schoolyard game</p>
         <footer>
           <p>
-            A <b>Rinny’s Games</b> production
+            A <b>Rinimini Games</b> production
           </p>
-          <small>Version {__APP_VERSION__} · © 2026 Rinny’s Games</small>
+          <small>Version {__APP_VERSION__} · © 2026 Rinimini Games</small>
         </footer>
       </div>
     );
@@ -405,7 +405,7 @@ export default function App() {
               })}
             </div>
           </section>
-          <p className="foot">Version {__APP_VERSION__} · Rinny’s Games</p>
+          <p className="foot">Version {__APP_VERSION__} · Rinimini Games</p>
         </main>
         {isHelpOpen && <HowTo onClose={closeHelp} />}
       </div>

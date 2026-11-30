@@ -126,7 +126,7 @@ export const en = {
   'challenge.copied': 'Link copied!',
   'challenge.failed': 'Sharing isn’t available here.',
   'challenge.message': 'I solved Lumipals level {level} in {moves} moves. Can you beat me? 💡 {url}',
-  'challenge.daily.title': "Rinny's Lumipals Daily #{number} {stars}",
+  'challenge.daily.title': "Lumipals Daily #{number} {stars}",
   'challenge.daily.streak': '🔥 {n}-day streak',
 
   'replay.share': 'Share video',
@@ -270,7 +270,7 @@ export const he = {
   'challenge.copied': 'הקישור הועתק!',
   'challenge.failed': 'אי אפשר לשתף כאן.',
   'challenge.message': 'פתרתי את שלב {level} ב-Lumipals ב-{moves} מהלכים. תצליחו לנצח אותי? 💡 {url}',
-  'challenge.daily.title': "חידת היום #{number} של Rinny's Lumipals {stars}",
+  'challenge.daily.title': "חידת היום #{number} של Lumipals {stars}",
   'challenge.daily.streak': '🔥 רצף של {n} ימים',
 
   'replay.share': 'שיתוף סרטון',

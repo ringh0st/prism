@@ -65,7 +65,7 @@ Apple and Supabase dashboards.
 
 ## 5. Publishing (App Store Connect)
 
-1. https://appstoreconnect.apple.com → **Apps → +** → New App: platform iOS, name **Rinny's Lumipals: Light Puzzle**,
+1. https://appstoreconnect.apple.com → **Apps → +** → New App: platform iOS, name **Lumipals: Light Puzzle**,
    bundle id `app.lumipals`, SKU `lumipals`.
 2. In Xcode: set the version (General → Version, e.g. 1.0) → **Product → Archive** → **Distribute App** → App Store Connect.
 3. Test it first with **TestFlight** (friends can install it from a link).
