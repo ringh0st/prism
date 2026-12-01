@@ -15,6 +15,7 @@ import InstallButton from '../../components/install/InstallButton.jsx';
 import RushButton from '../../components/game/RushButton.jsx';
 import MissionsButton from '../../components/game/MissionsButton.jsx';
 import EventButton from '../../components/game/EventButton.jsx';
+import AdventButton from '../../components/game/AdventButton.jsx';
 import PresentButton from '../../components/gifts/PresentButton.jsx';
 import LegendaryPresentButton from '../../components/gifts/LegendaryPresentButton.jsx';
 import PalPresent from '../../components/gifts/PalPresent.jsx';
@@ -192,6 +193,7 @@ export default function MapScreen() {
         </div>
         {/* Things to do now, each with its name. They open one at a time as the player goes (unlocks.js). */}
         <div className={styles.hudStart}>
+          {isFeatureOpen('advent', solvedCount) && <AdventButton />}
           {isFeatureOpen('gift', solvedCount) && <DailyGift />}
           <LegendaryPresentButton />
           <PresentButton />

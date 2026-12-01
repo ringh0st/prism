@@ -74,6 +74,9 @@ export const claimPresentOnServer = () => rpc('claim_present');
 /** Opens a sure Legendary present (every 100 solved levels, or this Sunday by the player's date). */
 export const claimLegendaryPresentOnServer = (dateKey) => rpc('claim_legendary_present', { p_date: dateKey });
 export const claimGlowbugRowOnServer = (kind) => rpc('claim_glowbug_row', { p_kind: kind });
+/** The December lantern village: open one day's house (any day up to the player's today), and which are open. */
+export const claimAdventDayOnServer = (dateKey, day) => rpc('claim_advent_day', { p_date: dateKey, p_day: day });
+export const fetchAdventOnServer = () => rpc('my_advent');
 export const claimWinGiftOnServer = (dateKey, since) => rpc('claim_win_gift', { p_date: dateKey, p_since: since });
 
 /** This week's top players (nicknames only) and the caller's place. Works for guests too. */

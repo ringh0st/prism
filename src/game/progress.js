@@ -60,6 +60,8 @@ export function createEmptyProgress() {
     missions: null,
     // This week's Light Rush best and paid milestones: { week, best, paid } (see rush.js).
     rush: null,
+    // This December's lantern village: { year, opened: [days] } (see advent.js).
+    advent: null,
     // A guest's number for their daily Shop picks (accounts use their id instead).
     shopSeed: Math.floor(Math.random() * 1000),
     nickname: null,
@@ -265,5 +267,6 @@ export function withServerState(progress, state, today) {
     quests: state.quests ?? progress.quests,
     missions: state.missions ?? progress.missions,
     rush: state.rush ?? progress.rush,
+    advent: state.advent ?? progress.advent,
   };
 }

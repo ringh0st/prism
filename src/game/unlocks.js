@@ -8,6 +8,8 @@
  */
 export const FEATURES = [
   { id: 'gift', after: 3, says: true },
+  // The December lantern village (its button shows only in December).
+  { id: 'advent', after: 4 },
   { id: 'daily', after: 6, says: true },
   { id: 'winGifts', after: 8, says: true },
   { id: 'missions', after: 10, says: true },

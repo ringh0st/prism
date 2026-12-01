@@ -14,6 +14,8 @@ import {
   claimDailyMissionOnServer,
   recordEventLevelOnServer,
   claimDailyGiftOnServer,
+  claimAdventDayOnServer,
+  fetchAdventOnServer,
   claimPresentOnServer,
   combineGuestSaveOnServer,
   claimGiftPalsOnServer,
@@ -64,6 +66,7 @@ import { milestoneReached, solvedLevelCount } from '../game/milestones.js';
 import { isFeatureOpen } from '../game/unlocks.js';
 import { areAllLevelsOpen } from '../lib/openAllLevels.js';
 import { accountHasGame, hasGuestSave, saveForAccount, saveSummary } from '../game/guestSave.js';
+import { claimAdventDayLocally } from '../game/advent.js';
 import { claimCalendarGiftLocally, claimWinGiftLocally, openLegendaryPresentLocally, openPresentLocally, recordDailyWin } from '../game/gifts.js';
 import { nicknameProblem } from '../game/nicknames.js';
 import {
@@ -608,6 +611,26 @@ export function PlayerProvider({ children }) {
         applyServerState(state);
         // Before supabase/gifts.sql is run, the server gives the old flat gift (no calendar).
         return state.gift ?? { sparks: state.sparksEarned ?? 0, helper: null, isBig: false };
+      },
+
+      /** Open one house of the December lantern village. @returns the gift @throws EconomyError */
+      async claimAdventDay(day) {
+        const today = todayKey();
+        if (!userId) {
+          const { progress: next, gift } = claimAdventDayLocally(progressRef.current, day, today);
+          setProgress(next);
+          return gift;
+        }
+        const state = await claimAdventDayOnServer(today, day);
+        applyServerState(state);
+        return state.gift;
+      },
+
+      /** Which village houses this account has opened (another device may have opened some). */
+      async refreshAdvent() {
+        if (!userId) return;
+        const advent = await fetchAdventOnServer();
+        if (advent) setProgress({ ...progressRef.current, advent });
       },
 
       /** Open today's next win gift (1st, 3rd, 6th level won today). @returns { sparks, helper } @throws EconomyError */

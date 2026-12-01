@@ -1,0 +1,82 @@
+.button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #6b4a36;
+  background: #f3e6d6;
+  box-shadow: 0 3px 0 #d7c3ab;
+  transition: transform 220ms var(--ease-spring);
+}
+
+.button:active {
+  transform: scale(0.92);
+}
+
+.glass {
+  fill: #fff4e6;
+}
+
+.flame {
+  fill: #e8ddd0;
+}
+
+/* A house waits: the lantern burns and glows softly */
+.ready {
+  color: var(--reward-label);
+  background: var(--reward-bottom);
+  box-shadow: 0 3px 0 var(--reward-ledge), 0 0 14px color-mix(in srgb, var(--color-honey) 70%, transparent);
+  animation: lanternGlow 2.2s ease-in-out infinite;
+}
+
+.ready .glass {
+  fill: #fff1d6;
+}
+
+.ready .flame {
+  fill: #f2a67e;
+}
+
+@keyframes lanternGlow {
+  50% {
+    box-shadow: 0 3px 0 var(--reward-ledge), 0 0 4px transparent;
+  }
+}
+
+.caption {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+
+.count {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -10px;
+  height: 20px;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  line-height: 20px;
+  text-align: center;
+  color: var(--action-label);
+  background: var(--action-bottom);
+  box-shadow: 0 0 0 2px var(--surface-page);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ready {
+    animation: none;
+  }
+}

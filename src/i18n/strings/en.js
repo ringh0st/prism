@@ -28,6 +28,7 @@ export const en = {
   'place.map': 'map',
   'place.event': 'event',
   'place.rush': 'Light Rush',
+  'place.advent': 'the village',
 
   'splash.line1': 'Waking up the gems…',
   'splash.line2': 'Polishing mirrors…',
@@ -65,6 +66,7 @@ export const en = {
   'map.extra.daily': 'Daily',
   'map.extra.event': 'Event',
   'map.extra.rush': 'Rush',
+  'map.extra.advent': 'Lanterns',
   'map.extra.missions': 'Today',
   'map.extra.present': 'Present',
   'map.extra.gift': 'Gift',

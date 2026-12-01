@@ -1,0 +1,384 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 var(--space-3) 130px;
+}
+
+.main {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 18px;
+  color: var(--reward-label);
+  background: var(--reward-bottom);
+  box-shadow: 0 3px 0 var(--reward-ledge);
+}
+
+/* The village sits in a rounded window, like a picture on a card */
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.village {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Sky ---------- */
+.skyStars circle {
+  fill: #fff1d6;
+  animation: twinkle 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.snowCap {
+  fill: #fffdf8;
+}
+
+.path {
+  fill: none;
+  stroke: #fff6ea;
+  stroke-width: 22;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+/* ---------- The garland between houses ---------- */
+.string {
+  fill: none;
+  stroke: #4a3a33;
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+
+.garland .bulb {
+  fill: #cdbba6;
+}
+
+.garlandLit .bulb {
+  fill: #ffd98a;
+  filter: drop-shadow(0 0 3px #f7b866);
+  animation: bulbGlow 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.8s);
+}
+
+.garlandLit .bulb:nth-child(3n + 2) {
+  fill: #f2a67e;
+}
+
+@keyframes bulbGlow {
+  50% {
+    opacity: 0.65;
+  }
+}
+
+/* ---------- Houses ---------- */
+.house {
+  cursor: pointer;
+  outline: none;
+}
+
+.houseBody {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 220ms var(--ease-spring);
+}
+
+.house:active .houseBody {
+  transform: scale(0.94);
+}
+
+.house:focus-visible .readyRing {
+  opacity: 1;
+  stroke: var(--text-strong);
+}
+
+.houseShadow {
+  fill: #2b1f24;
+  opacity: 0.12;
+}
+
+.houseGlow {
+  fill: url(#advent-warm);
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.readyRing {
+  fill: none;
+  stroke: #f0c14e;
+  stroke-width: 3;
+  opacity: 0;
+}
+
+.window {
+  fill: #4a3a3a;
+  transition: fill 600ms ease;
+}
+
+.windowBars {
+  stroke: #fff4e6;
+  stroke-width: 1.6;
+}
+
+.plaque {
+  fill: #fff4e6;
+  stroke: #6b4a36;
+  stroke-width: 1.4;
+}
+
+.dayNumber {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  fill: #2b2118;
+}
+
+.post {
+  fill: #4a3a33;
+}
+
+.lanternGlass {
+  fill: #6b5a52;
+  stroke: #4a3a33;
+  stroke-width: 1;
+}
+
+.flame {
+  fill: #ffd98a;
+  opacity: 0;
+}
+
+/* A house waiting for today: its plaque turns honey, a ring breathes round it and it bobs a little */
+.ready .plaque {
+  fill: #f0c14e;
+}
+
+.ready .readyRing {
+  animation: ringBreathe 1.8s ease-in-out infinite;
+}
+
+.ready .houseBody {
+  animation: bob 1.8s ease-in-out infinite;
+}
+
+@keyframes ringBreathe {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}
+
+.readyRing {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* A lit house: the window glows warm, the lantern burns and the light spills round it */
+.lit .houseGlow {
+  opacity: 1;
+}
+
+.lit .window {
+  fill: #ffe7a3;
+  filter: drop-shadow(0 0 4px #ffc76a);
+}
+
+.lit .lanternGlass {
+  fill: #fff1d6;
+}
+
+.lit .flame {
+  opacity: 1;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 1.3s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  50% {
+    transform: scaleY(0.82) scaleX(1.08);
+  }
+}
+
+/* A house still to come: quiet and a little faded */
+.later {
+  opacity: 0.75;
+}
+
+.later .plaque {
+  fill: #e8ddd0;
+}
+
+/* The moment a house lights: it pops and a ring of light rolls out */
+.justLit.lit .houseBody {
+  animation: lightPop 700ms var(--ease-pop);
+}
+
+.justLit.lit .readyRing {
+  stroke: #ffd98a;
+  stroke-width: 4;
+  animation: ringOut 900ms ease-out forwards;
+}
+
+@keyframes lightPop {
+  40% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes ringOut {
+  from {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/* The light flying from the tree's star to the house */
+.beam {
+  fill: none;
+  stroke: #ffd98a;
+  stroke-width: 4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px #f7b866);
+  stroke-dasharray: 0.25 1;
+  stroke-dashoffset: 0.25;
+  animation: beamFly 900ms ease-in forwards;
+}
+
+@keyframes beamFly {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* ---------- The great tree ---------- */
+.treeGlow {
+  fill: url(#advent-warm);
+  transition: opacity 900ms ease;
+}
+
+.treeBulb {
+  fill: #5f7d66;
+}
+
+.treeBulbLit {
+  fill: #ffd98a;
+  filter: drop-shadow(0 0 3px #f7b866);
+  animation: bulbGlow 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.5s);
+}
+
+.treeBulbLit:nth-of-type(3n) {
+  fill: #f2a67e;
+}
+
+.treeStar {
+  fill: #e8ddd0;
+  stroke: #b89a6a;
+  stroke-width: 1.2;
+}
+
+.treeComplete .treeStar {
+  fill: #ffd54a;
+  filter: drop-shadow(0 0 8px #ffd98a);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starShine 2.4s ease-in-out infinite;
+}
+
+@keyframes starShine {
+  50% {
+    transform: scale(1.12) rotate(8deg);
+  }
+}
+
+/* ---------- Snowfall over the village ---------- */
+.snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snow span {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fffdf8;
+  opacity: 0.85;
+  animation: fall var(--d) linear infinite;
+  animation-delay: var(--w);
+}
+
+@keyframes fall {
+  to {
+    transform: translate(18px, 1400px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+
+  .skyStars circle,
+  .ready .readyRing,
+  .ready .houseBody,
+  .lit .flame,
+  .garlandLit .bulb,
+  .treeBulbLit,
+  .treeComplete .treeStar {
+    animation: none;
+  }
+
+  .ready .readyRing {
+    opacity: 0.8;
+  }
+}

@@ -123,8 +123,9 @@ function piecesToIntroduce(level, mode, progress) {
  * mode: 'level' (records progress) | 'daily' (streak + sparks) | 'event' (weekend event puzzle) | 'playtest' (admin preview, free helpers, records nothing)
  * | 'challenge' (a friend's "beat my score" link: no helpers, records nothing; `challenge` is { levelId, moves, name })
  * | 'rush' (Light Rush: no helpers, the run's spare moves set the limit; `rush` is from RushRoute)
+ * | 'advent' (a December village house's tiny puzzle: no helpers, records nothing; `onSolved` lights the house)
  */
-function PlayScreenBody({ level, mode = 'level', title, backHref = '#/', nextLevel = null, dateKey, challenge = null, rush = null }) {
+function PlayScreenBody({ level, mode = 'level', title, subtitle: givenSubtitle, backHref = '#/', nextLevel = null, dateKey, challenge = null, rush = null, onSolved }) {
   const isThemed = useThemedBoard();
   const { progress, settings, finishLevel, finishDaily, finishEventLevel, consumeHelper, endWinStreak } = usePlayer();
   const { levelRefsInWorld } = useLevels();
@@ -242,7 +243,7 @@ function PlayScreenBody({ level, mode = 'level', title, backHref = '#/', nextLev
   // Daily and event puzzles can't be skipped.
   // World 1 offers just Hint (fewer buttons to take in); the others join from World 2.
   const offeredHelpers =
-    mode === 'challenge' || mode === 'rush'
+    mode === 'challenge' || mode === 'rush' || mode === 'advent'
       ? []
       : mode === 'level' && level.world === 1
         ? ['hint']
@@ -255,9 +256,11 @@ function PlayScreenBody({ level, mode = 'level', title, backHref = '#/', nextLev
   const levelLabel = Number.isInteger(level.world) ? String(levelNumber(level.world, level.index)) : level.id;
   // Built-in worlds have their own look (board colors and landscape) and show their name.
   const world = ['level', 'challenge', 'rush'].includes(mode) ? WORLDS[level.world - 1] : null;
-  const backName = t(mode === 'event' ? 'place.event' : mode === 'rush' ? 'place.rush' : 'place.map');
+  const backName = t(mode === 'event' ? 'place.event' : mode === 'rush' ? 'place.rush' : mode === 'advent' ? 'place.advent' : 'place.map');
   const eventSpot = useMemo(() => (mode === 'event' ? parseEventLevelId(level.id) : null), [mode, level.id]);
-  const subtitle = level.isDaily
+  const subtitle = givenSubtitle
+    ? givenSubtitle
+    : level.isDaily
     ? t('play.daily')
     : eventSpot
       ? t('play.eventSpot', { n: eventSpot.number, total: EVENT_LEVELS })
@@ -458,6 +461,8 @@ function PlayScreenBody({ level, mode = 'level', title, backHref = '#/', nextLev
         outcome = Promise.resolve({ stars, sparksEarned: 0, diamondsEarned: 0, isNewBest: false });
       }
       const [finished] = await Promise.all([outcome, wait(WIN_DIALOG_DELAY_MS + finaleMs)]);
+      // A village house: straight back to the village, where its lantern lights and the gift comes out.
+      if (mode === 'advent') return onSolved?.();
       const solvedLevels = { ...progress.levels, [level.id]: { stars } };
       const completesWorld = mode === 'level' && !wasWorldComplete && isWorldComplete({ levels: solvedLevels }, worldRefs);
       const glowbugResult = glowbug && {
@@ -506,6 +511,7 @@ function PlayScreenBody({ level, mode = 'level', title, backHref = '#/', nextLev
       moveLimit,
       trace.segments,
       t,
+      onSolved,
     ],
   );
 

@@ -16,6 +16,7 @@ import StoreScreen from './screens/StoreScreen.jsx';
 import LeaderboardScreen from './screens/leaderboard/LeaderboardScreen.jsx';
 import PalsScreen from './screens/pals/PalsScreen.jsx';
 import GroveScreen from './screens/grove/GroveScreen.jsx';
+import AdventScreen from './screens/advent/AdventScreen.jsx';
 import EventScreen from './screens/event/EventScreen.jsx';
 import GlowbugGarden from './screens/glowbugs/GlowbugGarden.jsx';
 import StickerAlbum from './screens/stickers/StickerAlbum.jsx';
@@ -129,6 +130,8 @@ function Routes() {
       return <StickerAlbum />;
     case 'glowbugs':
       return <GlowbugGarden />;
+    case 'advent':
+      return <AdventScreen params={route.params} />;
     case 'event':
       return route.params[0] ? <EventLevelRoute number={Number(route.params[0])} /> : <EventScreen />;
     case 'top':

@@ -24,6 +24,7 @@ export const he = {
   'place.map': 'מפה',
   'place.event': 'אירוע',
   'place.rush': 'מרתון האור',
+  'place.advent': 'הכפר',
 
   'splash.line1': 'מעירים את אבני החן…',
   'splash.line2': 'מבריקים מראות…',
@@ -61,6 +62,7 @@ export const he = {
   'map.extra.daily': 'יומי',
   'map.extra.event': 'אירוע',
   'map.extra.rush': 'מרתון',
+  'map.extra.advent': 'פנסים',
   'map.extra.missions': 'היום',
   'map.extra.present': 'הפתעה',
   'map.extra.gift': 'מתנה',
