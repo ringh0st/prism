@@ -109,6 +109,12 @@ function addPower(level, solution, par, spare) {
   return { ...level, tiles };
 }
 
+/**
+ * A fading gem always gives at least this many moves: with fewer, only one first tap can save it, and a player
+ * can only guess which (level 270 had a gem fading after one move on a board with one solution).
+ */
+export const MIN_FADE = 3;
+
 /** Fading gems with the tightest deadline that still has a safe order, plus `slack` ticks (gentler levels). */
 function addFades(level, solution, count, slack, random) {
   const start = startOrientsOf(level);
@@ -126,7 +132,7 @@ function addFades(level, solution, count, slack, random) {
       }
     }
     if (deadline === null) return null;
-    const fade = deadline + slack;
+    const fade = Math.max(MIN_FADE, deadline + slack);
     current = { ...current, tiles: current.tiles.map((tile, i) => (i === gem ? { ...tile, fade } : tile)) };
   }
   return current;

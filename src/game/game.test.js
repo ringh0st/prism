@@ -1315,6 +1315,16 @@ test('every Pal has a power that grows with it and never goes past the cap', asy
   assert.deepEqual(partnerPower({ pal: { id: 'ember', owned: { ember: { stage: 2 } } } }).amount, 2);
 });
 
+test('a fading gem always gives a few moves, so the first tap is never a blind guess', async () => {
+  const { MIN_FADE } = await import('./darknessBuilder.js');
+  for (let world = 1; world <= 50; world++) {
+    const levels = JSON.parse(readFileSync(new URL(`../data/worlds/world-${String(world).padStart(3, '0')}.json`, import.meta.url), 'utf8'));
+    for (const level of levels) {
+      for (const tile of level.tiles) if (tile.fade) assert.ok(tile.fade >= MIN_FADE, `${level.id} has a gem fading after ${tile.fade}`);
+    }
+  }
+});
+
 test('the darkness: shadows burn in light and swallow gems, gems fade, lamps dim, voids swallow light', async () => {
   const { darknessStart, darknessStep, findSafeOrder } = await import('./darkness.js');
   // A lamp shines along the top row to a gem; a mirror at the bottom changes nothing when tapped.
