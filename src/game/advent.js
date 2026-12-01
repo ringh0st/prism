@@ -5,8 +5,9 @@ import { createRandom } from '../lib/random.js';
 import { DIFFICULTY, LEVEL_SCHEMA_VERSION } from './constants.js';
 
 /*
- * The December lantern village: a snowy hill with a little house for every day of December. Each day a tiny light
- * puzzle lights that house's lantern, its window glows and a gift comes out. A missed day just waits (any day up to
+ * The December lantern village, a winter countdown to the New Year: a snowy hill with a little house for every day
+ * of December under a clock tower. Each day a tiny light puzzle lights that house's lantern, its window glows, the
+ * clock ticks toward midnight and a gift comes out. A missed day just waits (any day up to
  * today can be opened), so there is no pressure. Mirrors supabase/advent.sql (a test checks the gifts).
  */
 

@@ -277,7 +277,7 @@
   }
 }
 
-/* The light flying from the tree's star to the house */
+/* The light flying from the clock to the house */
 .beam {
   fill: none;
   stroke: #ffd98a;
@@ -295,44 +295,108 @@
   }
 }
 
-/* ---------- The great tree ---------- */
-.treeGlow {
+/* ---------- The clock tower ---------- */
+.towerGlow {
   fill: url(#advent-warm);
   transition: opacity 900ms ease;
 }
 
-.treeBulb {
-  fill: #5f7d66;
+.clockFace {
+  fill: #fff4e6;
 }
 
-.treeBulbLit {
-  fill: #ffd98a;
-  filter: drop-shadow(0 0 3px #f7b866);
-  animation: bulbGlow 2.6s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -0.5s);
+.tick {
+  fill: #cdbba6;
 }
 
-.treeBulbLit:nth-of-type(3n) {
-  fill: #f2a67e;
+.tickLit {
+  fill: #f0a24e;
+  filter: drop-shadow(0 0 2px #ffd98a);
 }
 
-.treeStar {
-  fill: #e8ddd0;
-  stroke: #b89a6a;
-  stroke-width: 1.2;
+.twelve {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 9px;
+  fill: #6b4a36;
 }
 
-.treeComplete .treeStar {
+.hourHand,
+.minuteHand {
+  stroke: #2b2118;
+  stroke-linecap: round;
+  transition: transform 1.2s var(--ease-spring);
+}
+
+.hourHand {
+  stroke-width: 3.4;
+}
+
+.minuteHand {
+  stroke-width: 2.2;
+}
+
+.bell {
+  fill: #b8915a;
+}
+
+/* Every house lit: the bell glows gold and swings, the clock face shines */
+.towerComplete .bell {
   fill: #ffd54a;
-  filter: drop-shadow(0 0 8px #ffd98a);
+  filter: drop-shadow(0 0 6px #ffd98a);
   transform-box: fill-box;
-  transform-origin: center;
-  animation: starShine 2.4s ease-in-out infinite;
+  transform-origin: 50% 0;
+  animation: ring 1.4s ease-in-out infinite;
 }
 
-@keyframes starShine {
-  50% {
-    transform: scale(1.12) rotate(8deg);
+.towerComplete .clockFace {
+  fill: #fff1d6;
+  filter: drop-shadow(0 0 8px #ffd98a);
+}
+
+@keyframes ring {
+  25% {
+    transform: rotate(14deg);
+  }
+  75% {
+    transform: rotate(-14deg);
+  }
+}
+
+/* ---------- New Year fireworks ---------- */
+.spark {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 8 30;
+  stroke-dashoffset: 8;
+  opacity: 0;
+  animation: burst 3.6s ease-out infinite;
+  animation-delay: var(--delay);
+}
+
+.fireworks g {
+  animation-delay: var(--delay);
+}
+
+.fireworks g .spark {
+  animation-delay: inherit;
+}
+
+@keyframes burst {
+  0% {
+    stroke-dashoffset: 8;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  35% {
+    stroke-dashoffset: -22;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: -22;
+    opacity: 0;
   }
 }
 
@@ -373,8 +437,8 @@
   .ready .houseBody,
   .lit .flame,
   .garlandLit .bulb,
-  .treeBulbLit,
-  .treeComplete .treeStar {
+  .towerComplete .bell,
+  .spark {
     animation: none;
   }
 

@@ -15,7 +15,7 @@ import { useI18n } from '../../i18n/I18nContext.jsx';
 import { sfx } from '../../audio/sfx.js';
 import styles from './AdventScreen.module.css';
 
-/** The beam flies to the house, its window lights, then the gift waits. */
+/** The beam flies from the clock to the house, its window lights, then the gift waits. */
 const BEAM_MS = 900;
 const GIFT_AFTER_MS = 1500;
 
@@ -48,7 +48,7 @@ function Village({ lit = null }) {
     refreshAdvent().catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A house being lit: the beam flies from the great tree's star, the window glows, then its gift waits.
+  // A house being lit: the beam flies from the clock tower, the window glows, then its gift waits.
   useEffect(() => {
     if (!lighting) return undefined;
     const glow = setTimeout(() => {
@@ -93,7 +93,7 @@ function Village({ lit = null }) {
   };
 
   const litCount = HOUSES.filter((house) => stateOf(house.day) === 'lit').length;
-  const lumiLine = line ?? (!today ? t('advent.notDecember') : litCount >= ADVENT_DAYS ? t('advent.lumiDone') : t('advent.lumi'));
+  const lumiLine = line ?? (!today ? t('advent.notDecember') : litCount >= ADVENT_DAYS ? t('advent.lumiDone') : t('advent.lumi', { count: ADVENT_DAYS + 1 - today.day }));
 
   return (
     <div className={styles.page}>

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { ADVENT_DAYS } from '../../game/advent.js';
 import { useI18n } from '../../i18n/I18nContext.jsx';
-import { HOUSES, HOUSE_LOOKS, PATH_POINTS, TREE, VILLAGE_HEIGHT, VILLAGE_WIDTH } from './villageLayout.js';
+import { HOUSES, HOUSE_LOOKS, PATH_POINTS, TOWER, CLOCK, VILLAGE_HEIGHT, VILLAGE_WIDTH } from './villageLayout.js';
 import styles from './AdventScreen.module.css';
 
 /** A soft curve through the points (Catmull-Rom as cubic Béziers). */
@@ -89,53 +89,90 @@ function House({ house, state, isJustLit, onTap, label }) {
   );
 }
 
-/** The great tree at the top of the hill: one bulb for every lit house, and its star shines once all are lit. */
-function GreatTree({ litCount }) {
-  const bulbs = useMemo(() => {
-    const spots = [];
-    const tiers = [
-      { y: 52, half: 22, count: 4 },
-      { y: 78, half: 34, count: 6 },
-      { y: 104, half: 46, count: 8 },
-      { y: 130, half: 58, count: 13 },
-    ];
-    tiers.forEach((tier, t) => {
-      for (let i = 0; i < tier.count; i++) {
-        const f = (i + 0.5) / tier.count;
-        spots.push({ x: -tier.half + f * tier.half * 2, y: tier.y - 8 + Math.sin(f * Math.PI) * 10 + (t % 2) * 2 });
-      }
-    });
-    return spots;
-  }, []);
+/**
+ * The clock tower at the top of the hill, counting down to the New Year: a tick round its face lights for every lit
+ * house, the hands creep toward midnight, and once every house is lit they meet at twelve and the bell glows.
+ */
+function ClockTower({ litCount }) {
   const isComplete = litCount >= ADVENT_DAYS;
+  const r = 30;
+  // The minute hand sweeps toward twelve as the houses light; the hour hand sits just before midnight.
+  const left = 1 - litCount / ADVENT_DAYS;
+  const minute = -left * 300;
+  const hour = -left * 25;
+  const ticks = Array.from({ length: ADVENT_DAYS }, (_, i) => {
+    const angle = (i / ADVENT_DAYS) * Math.PI * 2 - Math.PI / 2;
+    return { x: Math.cos(angle) * (r + 7), y: Math.sin(angle) * (r + 7) };
+  });
   return (
-    <g transform={`translate(${TREE.x} ${TREE.y - 110})`} className={`${styles.tree} ${isComplete ? styles.treeComplete : ''}`}>
-      <circle cx="0" cy="80" r="110" className={styles.treeGlow} style={{ opacity: 0.15 + (0.6 * litCount) / ADVENT_DAYS }} />
-      <rect x="-9" y="138" width="18" height="24" rx="3" fill="#6B4A36" />
-      <path d="M0 6 L-30 58 H30 Z M0 30 L-44 86 H44 Z M0 54 L-58 114 H58 Z M0 78 L-72 142 H72 Z" fill="#2F5D46" />
+    <g className={`${styles.tower} ${isComplete ? styles.towerComplete : ''}`}>
+      <circle cx={CLOCK.x} cy={CLOCK.y} r="100" className={styles.towerGlow} style={{ opacity: 0.2 + (0.7 * litCount) / ADVENT_DAYS }} />
+      {/* The tower: stone body, a belfry with its bell, a snowy pointed roof */}
+      <rect x={TOWER.x - 34} y={CLOCK.y - 8} width="68" height={TOWER.y - CLOCK.y + 8} rx="4" fill="#C9A98E" />
+      <path d={`M${TOWER.x - 34} ${CLOCK.y + 50} H${TOWER.x + 34} M${TOWER.x - 34} ${CLOCK.y + 80} H${TOWER.x + 34}`} stroke="#A8876E" strokeWidth="2" />
+      <path d={`M${TOWER.x - 11} ${TOWER.y} V${TOWER.y - 30} a11 11 0 0 1 22 0 V${TOWER.y} Z`} fill="#6B4A36" />
+      <rect x={TOWER.x - 26} y={CLOCK.y - 74} width="52" height="38" rx="3" fill="#B89478" />
+      <path d={`M${TOWER.x - 14} ${CLOCK.y - 38} V${CLOCK.y - 58} a14 14 0 0 1 28 0 V${CLOCK.y - 38} Z`} fill="#3A2A26" />
+      <path d={`M${TOWER.x} ${CLOCK.y - 64} q-9 3 -9 16 h18 q0 -13 -9 -16 z`} className={styles.bell} />
+      <rect x={TOWER.x - 40} y={CLOCK.y - 40} width="80" height="8" rx="3" fill="#A8876E" />
+      <path d={`M${TOWER.x - 32} ${CLOCK.y - 74} L${TOWER.x} ${CLOCK.y - 122} L${TOWER.x + 32} ${CLOCK.y - 74} Z`} fill="#8A4F3E" />
       <path
-        d="M0 6 L-30 58 Q-22 52 -14 58 Q-6 51 2 58 Q10 52 18 58 Q24 53 30 58 Z M-44 86 Q-34 79 -24 86 Q-14 79 -4 86 Q6 79 16 86 Q26 79 34 86 Q40 81 44 86 L36 78 L-36 78 Z"
+        d={`M${TOWER.x - 18} ${CLOCK.y - 98} L${TOWER.x} ${CLOCK.y - 124} L${TOWER.x + 18} ${CLOCK.y - 98} Q${TOWER.x + 13} ${CLOCK.y - 93} ${TOWER.x + 8} ${CLOCK.y - 98} Q${TOWER.x + 3} ${CLOCK.y - 91} ${TOWER.x - 3} ${CLOCK.y - 97} Q${TOWER.x - 8} ${CLOCK.y - 92} ${TOWER.x - 12} ${CLOCK.y - 97} Q${TOWER.x - 15} ${CLOCK.y - 93} ${TOWER.x - 18} ${CLOCK.y - 98} Z`}
         className={styles.snowCap}
-        opacity="0.9"
+        opacity="0.92"
       />
-      {bulbs.map((b, i) => (
-        <circle key={i} cx={b.x} cy={b.y} r="4" className={i < litCount ? styles.treeBulbLit : styles.treeBulb} style={{ '--i': i % 5 }} />
-      ))}
-      <path d="M0 -14 L5 -3 L17 -2 L8 6 L11 18 L0 11 L-11 18 L-8 6 L-17 -2 L-5 -3 Z" className={styles.treeStar} />
+      <rect x={TOWER.x - 42} y={CLOCK.y - 43} width="84" height="5" rx="2.5" className={styles.snowCap} />
+      {/* The clock: a warm face, 31 ticks (one per house), and two hands */}
+      <g transform={`translate(${CLOCK.x} ${CLOCK.y + 14})`}>
+        <circle r={r + 12} fill="#8A6A55" />
+        <circle r={r + 3} className={styles.clockFace} />
+        {ticks.map((tick, i) => (
+          <circle key={i} cx={tick.x} cy={tick.y} r="2.4" className={i < litCount ? styles.tickLit : styles.tick} style={{ '--i': i % 6 }} />
+        ))}
+        <text y={-r + 12} textAnchor="middle" className={styles.twelve}>
+          12
+        </text>
+        <line y2="-15" className={styles.hourHand} transform={`rotate(${hour})`} />
+        <line y2={-r + 5} className={styles.minuteHand} transform={`rotate(${minute})`} />
+        <circle r="3" fill="#2B2118" />
+      </g>
     </g>
   );
 }
 
-/** The light that flies from the great tree's star to a house as it's lit. */
+/** Fireworks over the village once every house is lit: the New Year is here. */
+function Fireworks() {
+  const bursts = [
+    { x: 80, y: 110, color: '#FFD98A', delay: 0 },
+    { x: 270, y: 90, color: '#F2A67E', delay: 0.9 },
+    { x: 150, y: 50, color: '#4FBFAD', delay: 1.7 },
+    { x: 310, y: 190, color: '#FFD98A', delay: 2.4 },
+    { x: 46, y: 220, color: '#F2A67E', delay: 3.1 },
+  ];
+  return (
+    <g className={styles.fireworks} aria-hidden="true">
+      {bursts.map((burst, b) => (
+        <g key={b} transform={`translate(${burst.x} ${burst.y})`} style={{ '--delay': `${burst.delay}s` }}>
+          {Array.from({ length: 12 }, (_, i) => {
+            const angle = (i / 12) * Math.PI * 2;
+            return <line key={i} x1="0" y1="0" x2={Math.cos(angle) * 26} y2={Math.sin(angle) * 26} stroke={burst.color} className={styles.spark} />;
+          })}
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** The light that flies from the clock to a house as it's lit. */
 function LightBeam({ to }) {
-  const from = { x: TREE.x, y: TREE.y - 112 };
+  const from = { x: CLOCK.x, y: CLOCK.y + 14 };
   const end = { x: to.x - 10, y: to.y - 22 };
   const mid = { x: (from.x + end.x) / 2 + (end.x < from.x ? -40 : 40), y: Math.min(from.y, end.y) - 30 };
   return <path d={`M${from.x} ${from.y} Q${mid.x} ${mid.y} ${end.x} ${end.y}`} className={styles.beam} pathLength="1" />;
 }
 
 /**
- * The lantern village picture: dusk sky, snowy hill, a garland along the path, 31 houses and the great tree.
+ * The lantern village picture: dusk sky, snowy hill, a garland along the path, 31 houses and the clock tower.
  * `stateOf(day)` is 'lit' | 'ready' | 'later'; `justLit` is a day being lit right now.
  */
 export default function LanternVillage({ stateOf, justLit, onTap }) {
@@ -211,7 +248,8 @@ export default function LanternVillage({ stateOf, justLit, onTap }) {
       {HOUSES.slice(1).map((house, i) => (
         <Garland key={house.day} from={HOUSES[i]} to={house} isLit={stateOf(HOUSES[i].day) === 'lit' && stateOf(house.day) === 'lit'} />
       ))}
-      <GreatTree litCount={litCount} />
+      <ClockTower litCount={litCount} />
+      {litCount >= ADVENT_DAYS && <Fireworks />}
       {HOUSES.map((house) => (
         <House
           key={house.day}
