@@ -1,6 +1,6 @@
 {
   "appId": "app.lumipals.coloring",
-  "appName": "My Pals",
+  "appName": "Zuzu",
   "webDir": "../dist/coloring",
   "ios": {
     "contentInset": "never",

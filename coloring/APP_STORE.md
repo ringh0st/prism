@@ -1,11 +1,11 @@
-# My Pals Coloring Book on the App Store
+# Zuzu (My Pals Coloring Book) on the App Store
 
 The coloring book as an iPhone and iPad app: the same book as lumipals.app/coloring, packaged with Capacitor
 (`coloring/ios`, its own small `coloring/package.json` for the Capacitor tools; the packages come from the repository
 root). Everything works offline and nothing leaves the device, so it fits Apple's **Kids** category.
 
-- App name on the store: **My Pals: Coloring for Kids** (30 characters at most)
-- Name under the icon: **My Pals**
+- App name on the store: **Zuzu** (the owner's pick; up to 30 characters, so `Zuzu: Coloring for Kids` also fits)
+- Name under the icon: **Zuzu**
 - Bundle id: `app.lumipals.coloring`
 - Built and uploaded to TestFlight by GitHub (Actions → **Coloring book iOS** → Run workflow)
 
@@ -15,7 +15,7 @@ root). Everything works offline and nothing leaves the device, so it fits Apple'
    App IDs → App → Description `My Pals Coloring`, Bundle ID **Explicit** `app.lumipals.coloring` → Continue → Register.
    No capabilities need ticking.
 2. **Create the app in App Store Connect.** Apps → **+** → New App:
-   - Platform **iOS**, Name **My Pals: Coloring for Kids**, Primary language English (U.S.)
+   - Platform **iOS**, Name **Zuzu**, Primary language English (U.S.)
    - Bundle ID **app.lumipals.coloring**, SKU `mypals-coloring`, User Access **Full Access**
 3. **Add the four GitHub secrets to the `prism` repository** (Settings → Secrets and variables → Actions →
    New repository secret). Use exactly the same values as in the `slime-merge` repository:

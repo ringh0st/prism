@@ -1,6 +1,6 @@
 name: Coloring book iOS
 
-# The coloring book's iPhone/iPad app ("My Pals", bundle id app.lumipals.coloring; coloring/ios, see coloring/APP_STORE.md).
+# The coloring book's iPhone/iPad app ("Zuzu", bundle id app.lumipals.coloring; coloring/ios, see coloring/APP_STORE.md).
 # - A push that changes the coloring book: compile the app for the simulator (no Apple account needed).
 # - "Run workflow" button: build, sign and upload to TestFlight / App Store Connect.
 #   Needs these repository secrets (the same values as Wobblo's): APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
