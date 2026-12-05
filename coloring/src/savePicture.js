@@ -47,7 +47,7 @@ export async function savePicture(source, name, paint = null) {
   if (name) c.fillText(name, size / 2, size * 0.13);
   c.font = '40px "Patrick Hand", cursive';
   c.globalAlpha = 0.55;
-  c.fillText('My Pals Coloring Book · lumipals.app/coloring', size / 2, size * 1.21);
+  c.fillText('My Pals Coloring Book', size / 2, size * 1.21);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   // In the iPhone/iPad app: the picture goes to the share sheet as a file (Save Image puts it in Photos).
   if (isNativeApp) return shareInApp(canvas, name);

@@ -23,7 +23,6 @@ import { deleteSketch, loadSketches, saveSketch } from './sketchStore.js';
 import { spreadColor } from './drawingDom.js';
 import { savePicture } from './savePicture.js';
 import ParentGate from './components/ParentGate.jsx';
-import { isNativeApp } from '../../src/lib/platform.js';
 import { music, sfx } from './audio.js';
 import { store } from './storage.js';
 import { currentTheme, saveTheme } from './theme.js';
@@ -48,7 +47,6 @@ const Glyph = ({ d }) => (
   </svg>
 );
 const ICONS = {
-  games: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
   clean: 'M4 20h16M7.5 16.5 4 13l8.5-8.5a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 18H8.5M9 8l7 7',
   share: 'M12 15V4M8 8l4-4 4 4M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13',
   sound: 'M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',
@@ -369,16 +367,7 @@ export default function App() {
     <div className={`desk at-${view.name}`}>
       <header className="bar">
         <div className="bar-side">
-          {view.name === 'room' ? (
-            // The website's link to all the games (the app has none: nothing leads a child out of it).
-            !isNativeApp && (
-              <a className="icon-btn" href="../" aria-label="All games" title="All games">
-                <Glyph d={ICONS.games} />
-              </a>
-            )
-          ) : (
-            <BackButton to={backTo} isBeckoning={Boolean(page && celebrate)} onClick={goBack} />
-          )}
+          {view.name !== 'room' && <BackButton to={backTo} isBeckoning={Boolean(page && celebrate)} onClick={goBack} />}
         </div>
         <div className="bar-side">
           {view.name === 'wall' && (view.kind === 'drawings' ? drawingItems : palItems).length > 0 && (

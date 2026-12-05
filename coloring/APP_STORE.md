@@ -57,13 +57,11 @@ CALM AND SAFE
 - Nothing leaves the device; works offline
 - Gentle sounds, a quiet lullaby and a night mode
 - Saving or sharing a picture asks a grown-up first
-
-From Rinimini Games, the makers of Lumipals.
 ```
 
 **Keywords** (100): `coloring,kids,toddler,drawing,crayon,paint,preschool,cute,animals,book,art,doodle,glitter,ipad,pencil`
 
-**Support URL:** `https://lumipals.app/coloring/` · **Marketing URL:** `https://lumipals.app/` ·
+**Support URL:** `https://lumipals.app/coloring/` · **Marketing URL:** leave empty ·
 **Privacy Policy URL:** `https://lumipals.app/coloring-privacy.html`
 
 **Category:** Primary **Education**, secondary **Entertainment**. Then, under App Information → **Kids**: tick
