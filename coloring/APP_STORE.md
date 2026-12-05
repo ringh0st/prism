@@ -59,7 +59,7 @@ CALM AND SAFE
 - Saving or sharing a picture asks a grown-up first
 ```
 
-**Keywords** (100): `coloring,toddler,drawing,crayon,paint,preschool,cute,animals,book,art,doodle,glitter,pencil,colouring`
+**Keywords** (100): `coloring,toddler,drawing,crayon,paint,preschool,cute,animals,art,doodle,glitter,pencil,colouring`
 
 **Support URL:** `https://lumipals.app/coloring/` · **Marketing URL:** leave empty ·
 **Privacy Policy URL:** `https://lumipals.app/coloring-privacy.html`
