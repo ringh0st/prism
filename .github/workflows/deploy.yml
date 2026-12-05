@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Zuzu (the coloring book at /coloring/) lives in ringh0st/zuzu: every hour, publish again if it has changed.
+  schedule:
+    - cron: '17 * * * *'
 
 permissions:
   contents: read
@@ -12,7 +15,8 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # The hourly look for a new Zuzu waits instead of stopping a deploy that's running.
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   deploy:
@@ -22,26 +26,59 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ringh0st/zuzu
+          path: zuzu
+      # On the hourly run, stop here unless Zuzu has a commit the site doesn't have yet.
+      - name: Anything new?
+        id: news
+        run: |
+          zuzu=$(git -C zuzu rev-parse HEAD)
+          echo "zuzu=$zuzu" >> "$GITHUB_OUTPUT"
+          live=$(curl -fsS "https://lumipals.app/coloring/zuzu-commit.txt?t=$(date +%s)" || true)
+          if [ "${{ github.event_name }}" = schedule ] && [ "$live" = "$zuzu" ]; then echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.news.outputs.go == 'yes'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run lint
-      - name: Build Lumipals into dist/play, Marbles into dist/marbles and the coloring book into dist/coloring, and add the site's pages
+          cache-dependency-path: |
+            package-lock.json
+            zuzu/package-lock.json
+      - if: steps.news.outputs.go == 'yes'
+        run: npm ci
+      - if: steps.news.outputs.go == 'yes'
+        run: npm test
+      - if: steps.news.outputs.go == 'yes'
+        run: npm run lint
+      - name: Build Zuzu (tested in its own repository on every push)
+        if: steps.news.outputs.go == 'yes'
+        working-directory: zuzu
+        env:
+          ZUZU_BUILD: ${{ steps.news.outputs.zuzu }}
+        run: |
+          npm ci
+          npm run build
+          echo "$ZUZU_BUILD" > dist/zuzu-commit.txt
+      - name: Build Lumipals into dist/play and Marbles into dist/marbles, add Zuzu at dist/coloring and the site's pages
+        if: steps.news.outputs.go == 'yes'
         run: |
           npm run build
           npx vite build --config marbles/vite.config.js
-          npx vite build --config coloring/vite.config.js
+          cp -r zuzu/dist dist/coloring
           cp -r site/. dist/
           echo "{\"version\":\"$GITHUB_SHA\"}" > dist/site-version.json
           sed -i "s/__SITE_VERSION__/$GITHUB_SHA/" dist/index.html
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.news.outputs.go == 'yes'
+        uses: actions/configure-pages@v5
+      - if: steps.news.outputs.go == 'yes'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
       # GitHub sometimes can't see a just-uploaded artifact for a moment ("No artifacts named github-pages").
-      - run: sleep 20
-      - id: deployment
+      - if: steps.news.outputs.go == 'yes'
+        run: sleep 20
+      - if: steps.news.outputs.go == 'yes'
+        id: deployment
         uses: actions/deploy-pages@v4

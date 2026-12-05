@@ -5,8 +5,8 @@ const isMidLevel = () => /^#\/(play|daily|test)/.test(window.location.hash);
 /**
  * Keeps installed and long-open copies of the game up to date. Phones often pause a home-screen app
  * instead of closing it, so the game checks for a newer version whenever it comes back on screen and
- * reloads by itself, waiting until the player isn't in the middle of a level. Marbles and the coloring
- * book use it too, with their own `isBusy` and key. Returns a function to call when the player is free
+ * reloads by itself, waiting until the player isn't in the middle of a level. Marbles uses it too,
+ * with its own `isBusy` and key. Returns a function to call when the player is free
  * again (it reloads then if a newer version is waiting).
  */
 const RELOADED_KEY = 'prism.reloadedFor';
