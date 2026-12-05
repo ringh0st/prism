@@ -1,21 +1,67 @@
+import { useState } from 'react';
 import PageThumb from './PageThumb.jsx';
 import SketchThumb from './SketchThumb.jsx';
 import Tape from './Tape.jsx';
 import { DrawingsSign, PalsSign } from './Signs.jsx';
 import { coverPal } from './Cover.jsx';
 import { BOOKS, BOOK_IDS } from '../books.js';
+import { store } from '../storage.js';
+import { sfx } from '../audio.js';
+
+const WALLS = [
+  { kind: 'drawings', title: 'My Drawings', sign: <DrawingsSign /> },
+  { kind: 'pals', title: 'My Pals', sign: <PalsSign /> },
+];
+const WALL_KEY = 'coloring.roomWall';
 
 /**
- * The child's room: two walls, "My Drawings" (what they drew on blank paper) and "My Pals" (the pictures they
+ * The child's room: two walls behind two big tabs (one wall at a time, so its pictures are big), "My Drawings" (what they drew on blank paper) and "My Pals" (the pictures they
  * colored), each showing its newest little pictures; and on the desk the two coloring books (the little one and
  * the big one, told apart by size, color and their Pals) and a pad of blank paper.
  */
 export default function Room({ drawings, pals, isBigReady, onOpenWall, onOpenBook, onNewSketch }) {
+  const [wall, setWall] = useState(() => (store.get(WALL_KEY, 'drawings') === 'pals' ? 'pals' : 'drawings'));
+  const items = { drawings, pals };
+  const shown = WALLS.find((w) => w.kind === wall);
+  const pick = (kind) => {
+    if (kind === wall) return;
+    sfx.turn();
+    setWall(kind);
+    store.set(WALL_KEY, kind);
+  };
+  // Arrow keys move between the two tabs, as tabs do.
+  const onTabKey = (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const other = wall === 'drawings' ? 'pals' : 'drawings';
+    pick(other);
+    event.currentTarget.parentElement.querySelector(`[data-wall="${other}"]`)?.focus();
+  };
   return (
     <div className="room">
-      <div className="boards">
-        <Board kind="drawings" title="My Drawings" sign={<DrawingsSign />} items={drawings} onOpen={() => onOpenWall('drawings')} />
-        <Board kind="pals" title="My Pals" sign={<PalsSign />} items={pals} onOpen={() => onOpenWall('pals')} />
+      <div className={`boards on-${wall}`}>
+        <div className="wall-tabs" role="tablist" aria-label="My walls">
+          {WALLS.map((w) => (
+            <button
+              key={w.kind}
+              role="tab"
+              data-wall={w.kind}
+              id={`tab-${w.kind}`}
+              aria-selected={w.kind === wall}
+              aria-controls="room-wall"
+              tabIndex={w.kind === wall ? 0 : -1}
+              className={`wall-tab ${w.kind} ${w.kind === wall ? 'on' : ''}`}
+              onClick={() => pick(w.kind)}
+              onKeyDown={onTabKey}
+            >
+              {w.sign}
+              <span>{w.title}</span>
+              {items[w.kind].length > 0 && <span className="wall-count" aria-hidden="true">{items[w.kind].length}</span>}
+            </button>
+          ))}
+        </div>
+        <div id="room-wall" role="tabpanel" aria-labelledby={`tab-${wall}`} className="wall-panel">
+          <Board key={wall} kind={wall} title={shown.title} items={items[wall]} onOpen={() => onOpenWall(wall)} />
+        </div>
       </div>
       <div className="desk-row">
         {BOOK_IDS.map((id) => (
@@ -37,25 +83,25 @@ export default function Room({ drawings, pals, isBigReady, onOpenWall, onOpenBoo
   );
 }
 
-/** A wall in the room: its sign, and its four newest pictures taped up (or empty frames waiting for some). */
-function Board({ kind, title, sign, items, onOpen }) {
-  const newest = items.slice(0, 4);
+const FRAMES = 6;
+const TILTS = [-5, 4, 3, -3, -2, 5];
+const TAPES = ['#f2a67e', '#9fd3c7', '#f4c443', '#f5a8c8'];
+
+/** A wall in the room: its newest pictures taped up (or empty frames waiting for some); a tap opens it up close. */
+function Board({ kind, title, items, onOpen }) {
+  const newest = items.slice(0, FRAMES);
   return (
     <button className={`board ${kind}`} onClick={onOpen} aria-label={`${title}, ${items.length} ${items.length === 1 ? 'picture' : 'pictures'}`}>
-      <span className="board-sign">
-        {sign}
-        <span>{title}</span>
-      </span>
       <span className="board-wall">
         {newest.map((item, i) => (
-          <span key={item.id} className="mini-frame" style={{ '--tilt': `${[-5, 4, 3, -3][i]}deg` }}>
-            <Tape single color={['#f2a67e', '#9fd3c7', '#f4c443', '#f5a8c8'][i]} />
+          <span key={item.id} className="mini-frame" style={{ '--tilt': `${TILTS[i]}deg` }}>
+            <Tape single color={TAPES[i % TAPES.length]} />
             <span className="frame-paper">
               {item.page ? <PageThumb page={item.page} colors={item.colors} paint={item.paint} /> : <SketchThumb sketch={item.sketch} />}
             </span>
           </span>
         ))}
-        {Array.from({ length: 4 - newest.length }, (_, i) => (
+        {Array.from({ length: FRAMES - newest.length }, (_, i) => (
           <span key={`empty-${i}`} className="mini-frame empty" />
         ))}
       </span>

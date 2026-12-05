@@ -226,6 +226,7 @@ const assert = (ok, what) => {
   await p.waitForTimeout(500);
 
   // 4. Walls, removing, night, and everything kept after a reload
+  await p.getByRole('tab', { name: /My Pals/ }).tap();
   await p.getByRole('button', { name: /^My Pals,/ }).tap();
   await p.waitForTimeout(700);
   const pals = await p.locator('.wall-grid li:not(.start-new)').count();
@@ -248,6 +249,7 @@ const assert = (ok, what) => {
   await p.reload();
   await p.waitForTimeout(1800);
   assert((await p.evaluate(() => document.documentElement.dataset.theme)) === 'night', 'night is remembered');
+  await p.getByRole('tab', { name: /My Drawings/ }).tap();
   assert((await p.getByRole('button', { name: /^My Drawings,/ }).getAttribute('aria-label')).includes('1 picture'), 'the drawing is kept after a reload');
   assert(errors.length === 0, `no errors (${errors.join(' | ')})`);
   await b.close();

@@ -1111,21 +1111,87 @@ button {
   filter: drop-shadow(0 4px 3px rgba(60, 30, 10, 0.35));
 }
 
-/* The room's two walls: a sign, and the newest little pictures taped up. */
+/* The room's two walls behind two big tabs: one wall at a time, wide, with big pictures. */
 .boards {
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  grid-template-rows: auto 1fr;
   padding: 10px 14px 0;
-  align-items: stretch;
+}
+.wall-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+.wall-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 58px;
+  padding: 8px 8px 12px;
+  margin-bottom: -6px;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  font:
+    400 clamp(17px, 5.2vw, 25px) / 1 'Patrick Hand',
+    cursive;
+  color: var(--ink);
+  background: #e7d3b3;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -8px 10px -8px rgba(80, 50, 20, 0.35);
+  opacity: 0.85;
+  transform: translateY(6px);
+  transition:
+    transform 0.28s var(--ease),
+    opacity 0.28s ease,
+    background-color 0.28s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.wall-tab.on {
+  opacity: 1;
+  transform: none;
+  background: #f9eedc;
+  box-shadow:
+    inset 4px 0 0 #e6c99d,
+    inset -4px 0 0 #e6c99d,
+    inset 0 4px 0 #e6c99d;
+}
+.wall-tab:not(.on):active {
+  transform: translateY(9px);
+}
+.wall-tab .sign-icon {
+  width: 34px;
+  height: 34px;
+}
+.wall-tab:focus-visible {
+  outline: 3px solid var(--sage-deep);
+  outline-offset: 2px;
+}
+.wall-count {
+  position: absolute;
+  top: -8px;
+  right: 6px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 12px;
+  font: 600 14px/24px Fredoka, sans-serif;
+  color: #fff;
+  background: #e07a5f;
+  box-shadow: 0 2px 0 #b65a43;
+}
+.wall-panel {
+  min-height: 0;
+  display: grid;
 }
 .board {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   min-height: 0;
-  padding: 12px 10px 14px;
+  padding: 24px 16px 16px;
   border: 0;
   border-radius: 20px;
   background:
@@ -1136,22 +1202,16 @@ button {
     0 6px 0 #c79f6c,
     0 14px 22px -10px rgba(60, 30, 5, 0.45);
   transition: transform 0.2s var(--ease);
+  animation: fade 0.3s ease both;
+}
+.boards.on-drawings .board {
+  border-top-left-radius: 6px;
+}
+.boards.on-pals .board {
+  border-top-right-radius: 6px;
 }
 .board:active {
   transform: translateY(3px);
-}
-.board.pals {
-  background-color: #f3e8d8;
-}
-.board-sign {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font:
-    400 clamp(17px, 5.4vw, 24px) / 1 'Patrick Hand',
-    cursive;
-  color: var(--ink);
 }
 .sign-icon {
   width: 34px;
@@ -1159,12 +1219,30 @@ button {
   flex: none;
 }
 .board-wall {
+  --cols: 3;
   flex: 1;
   min-height: 0;
+  container-type: size;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px 10px;
-  align-content: center;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: 22px 14px;
+  place-items: center;
+}
+/* Each picture as big as its spot allows, keeping the paper's shape. */
+.board-wall .mini-frame {
+  width: min(calc((100cqw - (var(--cols) - 1) * 14px) / var(--cols)), calc((100cqh - 22px) / 2 * 0.8));
+  height: auto;
+  margin: 0;
+}
+/* A phone standing up: four big pictures, two by two. */
+@media (max-width: 599px) {
+  .board-wall {
+    --cols: 2;
+  }
+  .board-wall .mini-frame:nth-child(n + 5) {
+    display: none;
+  }
 }
 .mini-frame {
   position: relative;
@@ -1628,7 +1706,17 @@ button {
     0 6px 0 #1e1610,
     0 14px 22px -10px rgba(0, 0, 0, 0.6);
 }
-[data-theme='night'] .board-sign,
+[data-theme='night'] .wall-tab {
+  color: #f6e7cf;
+  background: #2c221a;
+}
+[data-theme='night'] .wall-tab.on {
+  background: #3e3026;
+  box-shadow:
+    inset 4px 0 0 #57412f,
+    inset -4px 0 0 #57412f,
+    inset 0 4px 0 #57412f;
+}
 [data-theme='night'] .gallery-sign {
   color: #f6e7cf;
 }
