@@ -25,14 +25,14 @@ root). Everything works offline and nothing leaves the device, so it fits Apple'
 
 ## 2. The store page
 
-**Subtitle** (30): `Color, draw and bring Pals alive`
+**Subtitle** (30): `Coloring & Drawing for Kids`
 
-**Promotional text:**
-Color cute Pals with a tap, draw with real-feeling crayons, and watch your Pal jump off the page when it's done!
+**Promotional text** (170):
+Tap to color cute Pals, draw with real-feeling crayons, and watch your Pal jump off the page when it's done!
 
 **Description:**
 ```
-A cozy coloring book for little artists, ages 3 and up.
+Zuzu is a cozy coloring book for little artists, ages 3 and up.
 
 COLOR WITH A TAP
 Pick a crayon and tap: the color spreads right inside the lines, with a soft scribble and a little musical note. Little fingers can slide across the picture to color as they go.
@@ -59,7 +59,7 @@ CALM AND SAFE
 - Saving or sharing a picture asks a grown-up first
 ```
 
-**Keywords** (100): `coloring,kids,toddler,drawing,crayon,paint,preschool,cute,animals,book,art,doodle,glitter,ipad,pencil`
+**Keywords** (100): `coloring,toddler,drawing,crayon,paint,preschool,cute,animals,book,art,doodle,glitter,pencil,colouring`
 
 **Support URL:** `https://lumipals.app/coloring/` · **Marketing URL:** leave empty ·
 **Privacy Policy URL:** `https://lumipals.app/coloring-privacy.html`
