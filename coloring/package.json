@@ -1,0 +1,14 @@
+{
+  "name": "my-pals-coloring-app",
+  "private": true,
+  "description": "The iPhone/iPad app of the coloring book: only for Capacitor (its packages are installed at the repository root).",
+  "dependencies": {
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/ios": "^8.6.2",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/filesystem": "^8.1.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2"
+  }
+}

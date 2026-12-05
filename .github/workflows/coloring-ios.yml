@@ -1,0 +1,125 @@
+name: Coloring book iOS
+
+# The coloring book's iPhone/iPad app ("My Pals", bundle id app.lumipals.coloring; coloring/ios, see coloring/APP_STORE.md).
+# - A push that changes the coloring book: compile the app for the simulator (no Apple account needed).
+# - "Run workflow" button: build, sign and upload to TestFlight / App Store Connect.
+#   Needs these repository secrets (the same values as Wobblo's): APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
+on:
+  push:
+    branches: [main]
+    paths: ['coloring/**', '.github/workflows/coloring-ios.yml']
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Mac to build on (macos-latest, or macos-15 when the latest has no free machines)'
+        default: macos-latest
+
+concurrency:
+  group: coloring-ios-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event_name == 'push'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite build --config coloring/vite.config.js
+      - run: npx cap sync ios
+        working-directory: coloring
+      - name: Compile for simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project coloring/ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 30
+
+  testflight:
+    if: github.event_name == 'workflow_dispatch'
+    # The Mac type is a choice when starting it (Actions → iOS → Run workflow): macos-latest (macOS 26) is sometimes
+    # out of machines for a long while, and macos-15 then still has Xcode 26 to build with.
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      # Each secret is checked for its shape (spaces and line breaks around it are dropped), so a value pasted
+      # into the wrong secret says which one instead of failing later.
+      # The App Store wants apps built with Xcode 26: pick the newest Xcode 26 on whichever Mac this is.
+      - name: Use Xcode 26
+        run: |
+          x=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$x" ] || { echo "::error::No Xcode 26 on this Mac"; exit 1; }
+          sudo xcode-select -s "$x/Contents/Developer"
+          xcodebuild -version
+      - name: Check secrets
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          clean() { printf '%s' "$1" | tr -d '[:space:]'; }
+          team=$(clean "$APPLE_TEAM_ID"); issuer=$(clean "$ASC_ISSUER_ID")
+          # The Key ID may be pasted as the file's name (AuthKey_ABC123XYZ9.p8) or in small letters.
+          key=$(clean "$ASC_KEY_ID" | sed -E 's/^AuthKey_//I; s/\.p8$//I' | tr '[:lower:]' '[:upper:]')
+          ok=1
+          [[ "$team" =~ ^[A-Z0-9]{10}$ ]] || { echo "::error::APPLE_TEAM_ID should be your 10-character Team ID (Membership details), like A1B2C3D4E5."; ok=0; }
+          [[ "$key" =~ ^[A-Z0-9]{10}$ ]] || { echo "::error::ASC_KEY_ID should be the 10-character Key ID of the API key, like ABC123XYZ9 (the part of the file name between AuthKey_ and .p8). It has ${#key} characters now$( [[ "$key" == *BEGIN* ]] && echo ', and looks like the whole key file' )."; ok=0; }
+          [[ "$issuer" =~ ^[0-9a-f-]{36}$ ]] || { echo "::error::ASC_ISSUER_ID should be the Issuer ID above the keys table, like 69a6de7e-1234-47e3-e053-5b8c7c11a4d1."; ok=0; }
+          [[ "$ASC_KEY_P8" == *"BEGIN PRIVATE KEY"* && "$ASC_KEY_P8" == *"END PRIVATE KEY"* ]] || { echo "::error::ASC_KEY_P8 should be everything in the AuthKey_….p8 file, from -----BEGIN PRIVATE KEY----- to -----END PRIVATE KEY-----."; ok=0; }
+          [ "$ok" = 1 ] || exit 1
+          { echo "APPLE_TEAM_ID=$team"; echo "ASC_KEY_ID=$key"; echo "ASC_ISSUER_ID=$issuer"; } >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite build --config coloring/vite.config.js
+      - run: npx cap sync ios
+        working-directory: coloring
+
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+
+      # The archive is built unsigned: signing it here would ask Apple for a development profile, which needs a
+      # registered iPhone ("Your team has no devices"). The export below signs it for the App Store with Apple's
+      # cloud-managed distribution certificate, which needs no device.
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild -project coloring/ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive 2>&1 | grep -E "error|warning: .*sign|ARCHIVE" | tail -n 40
+
+      - name: Upload to App Store Connect
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Uploaded build ${{ github.run_number }}. It shows up in TestFlight after Apple finishes processing (usually 5–30 min)."

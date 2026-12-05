@@ -1,4 +1,7 @@
 import { drawStrokes } from './sketches.js';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+import { isNativeApp } from '../../src/lib/platform.js';
 import { crayonPaint } from './crayonTexture.js';
 
 /**
@@ -46,6 +49,8 @@ export async function savePicture(source, name, paint = null) {
   c.globalAlpha = 0.55;
   c.fillText('My Pals Coloring Book · lumipals.app/coloring', size / 2, size * 1.21);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  // In the iPhone/iPad app: the picture goes to the share sheet as a file (Save Image puts it in Photos).
+  if (isNativeApp) return shareInApp(canvas, name);
   const file = new File([blob], `${name || 'My drawing'}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
@@ -60,4 +65,16 @@ export async function savePicture(source, name, paint = null) {
   link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+}
+
+/** The app's way: the picture is written to the app's cache and handed to the iPhone's share sheet. */
+async function shareInApp(canvas, name) {
+  const data = canvas.toDataURL('image/png').split(',')[1];
+  const path = `${(name || 'My drawing').replace(/[^\w -]/g, '')}.png`;
+  const { uri } = await Filesystem.writeFile({ path, data, directory: Directory.Cache });
+  try {
+    await Share.share({ files: [uri], title: name || 'My drawing' });
+  } catch {
+    // Closing the share sheet without choosing is fine.
+  }
 }

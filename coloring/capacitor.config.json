@@ -1,0 +1,10 @@
+{
+  "appId": "app.lumipals.coloring",
+  "appName": "My Pals",
+  "webDir": "../dist/coloring",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#D9A66B",
+    "scheme": "MyPals"
+  }
+}
