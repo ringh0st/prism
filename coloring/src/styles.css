@@ -254,25 +254,6 @@ button {
   outline: 3px solid var(--sage-deep);
   outline-offset: 3px;
 }
-.drawing-holder.hop svg {
-  animation: hop 0.9s var(--ease) 3;
-  transform-origin: 50% 90%;
-}
-@keyframes hop {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  25% {
-    transform: translateY(0) scale(1.06, 0.92);
-  }
-  50% {
-    transform: translateY(-9%) scale(0.96, 1.05) rotate(-3deg);
-  }
-  75% {
-    transform: translateY(0) scale(1.04, 0.96) rotate(2deg);
-  }
-}
 /* Paper grain over everything, so white looks like paper and colors look like crayon on paper. */
 .grain {
   position: absolute;
@@ -1424,10 +1405,6 @@ button {
   position: absolute;
   inset: 0;
 }
-.art.hop {
-  animation: hop 0.9s var(--ease) 3;
-  transform-origin: 50% 90%;
-}
 .paint-layer {
   position: absolute;
   inset: 0;
@@ -1849,4 +1826,162 @@ button {
   .bookmark {
     animation: none;
   }
+}
+
+/* Grown-ups only: a times-table question before anything that leaves the app (ParentGate). */
+.dialog.gate {
+  position: relative;
+  padding-top: 26px;
+}
+.gate-who {
+  margin: 0;
+  font: 600 14px system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a6a55;
+}
+.gate-answers {
+  display: flex;
+  gap: 12px;
+}
+.gate-answer {
+  min-width: 70px;
+  height: 58px;
+  border-radius: 18px;
+  border: 3px solid var(--cream-deep);
+  background: var(--cream);
+  box-shadow: 0 4px 0 #c9ab7a;
+  font:
+    400 30px 'Patrick Hand',
+    cursive;
+  color: inherit;
+}
+.gate-answer:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #c9ab7a;
+}
+.gate-close {
+  width: 54px;
+  height: 54px;
+}
+.dialog.gate.wrong {
+  animation: gate-shake 0.4s ease;
+}
+@keyframes gate-shake {
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+}
+
+/* ---------- A finished Pal comes alive ----------
+   Alive: it breathes and blinks on its sheet. Just finished: it jumps up off the paper, spins with joy and lands
+   with a squash, while hearts and sparkles float up (Joy). Still for reduced motion. */
+.drawing-holder.alive svg {
+  transform-origin: 50% 94%;
+  animation: breathe 3.2s ease-in-out infinite;
+}
+.drawing-holder.alive .eye {
+  transform-box: view-box;
+  animation: blink 4.6s infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.018, 0.985);
+  }
+}
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+.art.wake {
+  position: relative;
+  z-index: 3;
+  transform-origin: 50% 90%;
+  animation: come-alive 2.4s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+}
+@keyframes come-alive {
+  0% {
+    transform: none;
+  }
+  10% {
+    transform: translateY(2%) scale(1.08, 0.9);
+  }
+  26% {
+    transform: translateY(-16%) scale(0.95, 1.08) rotate(-4deg);
+    filter: drop-shadow(0 30px 18px rgba(60, 35, 15, 0.25));
+  }
+  44% {
+    transform: translateY(-18%) scale(1.04) rotate(360deg);
+    filter: drop-shadow(0 34px 20px rgba(60, 35, 15, 0.22));
+  }
+  60% {
+    transform: translateY(0) scale(1.1, 0.88) rotate(360deg);
+  }
+  72% {
+    transform: translateY(-5%) scale(0.97, 1.04) rotate(360deg);
+  }
+  84% {
+    transform: translateY(0) scale(1.03, 0.97) rotate(360deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+.joy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.joy svg {
+  position: absolute;
+  bottom: 30%;
+  opacity: 0;
+  animation: joy-up 2.2s ease-out var(--delay) both;
+}
+@keyframes joy-up {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(calc(var(--drift) * 0.3), -20px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -220px) scale(0.8) rotate(20deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawing-holder.alive svg,
+  .drawing-holder.alive .eye,
+  .art.wake,
+  .joy svg {
+    animation: none;
+  }
+}
+
+/* The mirror: a dotted line down the middle of the blank sheet while it's on. */
+.mirror-line {
+  position: absolute;
+  top: 3%;
+  bottom: 3%;
+  left: 50%;
+  width: 0;
+  border-left: 3px dashed rgba(244, 154, 180, 0.7);
+  pointer-events: none;
+}
+.tool.mirror svg {
+  width: 30px;
+  height: 30px;
 }

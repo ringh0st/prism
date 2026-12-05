@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import Drawing from './Drawing.jsx';
 import Sticker from './Sticker.jsx';
 import Confetti from './Confetti.jsx';
+import Joy from './Joy.jsx';
 import Tape from './Tape.jsx';
 import { partAt } from '../drawingDom.js';
 import { drawStrokes } from '../sketches.js';
@@ -63,8 +64,11 @@ export default function Sheet({ page, colors, isDone, celebrate, svgRef, onPaint
     >
       <Tape />
       <h2 className="page-name">{page.name}</h2>
-      <div ref={art} className={`art ${celebrate ? 'hop' : ''}`}>
-        <Drawing page={page} colors={colors} svgRef={svgRef} isLabelled />
+      {/* Finished: the Pal comes alive. Just now: it jumps up off the paper, spins with joy and lands; then it stays
+          alive, blinking and breathing, whenever the page is open. */}
+      <div ref={art} className={`art ${celebrate ? 'wake' : ''}`}>
+        <Drawing page={page} colors={colors} svgRef={svgRef} isLabelled isAlive={isDone} />
+        {celebrate && <Joy key={celebrate} />}
       </div>
       {paintRef && <canvas ref={paintRef} className="paint-layer" aria-hidden="true" />}
       <div className="grain" aria-hidden="true" />

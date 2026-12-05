@@ -22,6 +22,8 @@ import { DEFAULT_SIZE, addStroke, clearSketch, isBlank, moveStamp, newSketch, un
 import { deleteSketch, loadSketches, saveSketch } from './sketchStore.js';
 import { spreadColor } from './drawingDom.js';
 import { savePicture } from './savePicture.js';
+import ParentGate from './components/ParentGate.jsx';
+import { isNativeApp } from '../../src/lib/platform.js';
 import { music, sfx } from './audio.js';
 import { store } from './storage.js';
 import { currentTheme, saveTheme } from './theme.js';
@@ -236,7 +238,8 @@ export default function App() {
     setBook(next);
     if (!wasDone && isPageDone(next, page)) {
       sfx.finished();
-      setTimeout(() => sfx.sticker(), 1100);
+      setTimeout(() => sfx.alive(), 250);
+      setTimeout(() => sfx.sticker(), 2500);
       setCelebrate({ pageId: page.id, id: performance.now() });
     }
     return undefined;
@@ -316,6 +319,8 @@ export default function App() {
   };
   const hasMarks = page ? Boolean(Object.keys(book.colors[page.id] ?? {}).length || pagePaint.length) : Boolean(sketch?.strokes.length);
   const share = () => (page ? savePicture(svgRef.current, page.name, pagePaint) : savePicture(canvasRef.current, ''));
+  // Saving or sharing a picture leaves the app: a grown-up answers first (Apple's rule for kids' apps).
+  const [isAskingGrownUp, setIsAskingGrownUp] = useState(false);
 
   // Keyboard: arrows turn the book's pages; Enter or Space on a part of the sheet colors it.
   useEffect(() => {
@@ -365,9 +370,12 @@ export default function App() {
       <header className="bar">
         <div className="bar-side">
           {view.name === 'room' ? (
-            <a className="icon-btn" href="../" aria-label="All games" title="All games">
-              <Glyph d={ICONS.games} />
-            </a>
+            // The website's link to all the games (the app has none: nothing leads a child out of it).
+            !isNativeApp && (
+              <a className="icon-btn" href="../" aria-label="All games" title="All games">
+                <Glyph d={ICONS.games} />
+              </a>
+            )
           ) : (
             <BackButton to={backTo} isBeckoning={Boolean(page && celebrate)} onClick={goBack} />
           )}
@@ -386,7 +394,7 @@ export default function App() {
           )}
           {isOnSheet && hasMarks && (
             <>
-              <button className="icon-btn" onClick={share} aria-label="Save or share the picture" title="Save picture">
+              <button className="icon-btn" onClick={() => setIsAskingGrownUp(true)} aria-label="Save or share the picture" title="Save picture">
                 <Glyph d={ICONS.share} />
               </button>
               <button className="icon-btn" onClick={() => setIsCleaning(true)} aria-label="Clean this page" title="Clean page">
@@ -502,7 +510,7 @@ export default function App() {
           {sketch && (sketchTool.kind === 'shape' || sketchTool.kind === 'pal') && (
             <StampRow tool={sketchTool} kind={sketchTool.kind} color={stampColor} onTool={chooseTool(setSketchTool)} />
           )}
-          {sketch && <ToolRack tool={sketchTool} others={['shape', 'pal', 'bucket']} onTool={chooseTool(setSketchTool)} />}
+          {sketch && <ToolRack tool={sketchTool} others={['shape', 'pal', 'bucket']} canMirror onTool={chooseTool(setSketchTool)} />}
           {canPaint && <ToolRack tool={pageTool} others={['fill']} onTool={chooseTool(setPageTool)} />}
           <CrayonBox crayonId={crayonId} onPick={pick} />
           <button className="undo" onClick={undo} disabled={!canTakeBack} aria-label="Take back the last color">
@@ -523,6 +531,15 @@ export default function App() {
           yesLabel="Yes, take it off"
           onYes={removePicture}
           onNo={() => setToRemove(null)}
+        />
+      )}
+      {isAskingGrownUp && (
+        <ParentGate
+          onPass={() => {
+            setIsAskingGrownUp(false);
+            share();
+          }}
+          onCancel={() => setIsAskingGrownUp(false)}
         />
       )}
       {isCleaning && (

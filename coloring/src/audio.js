@@ -146,6 +146,12 @@ export const sfx = {
     [523.3, 659.3, 784, 1046.5, 784, 1046.5, 1318.5].forEach((freq, i) => tone({ at: i * 0.13, freq, length: 1.4, gain: 0.06, type: 'triangle', bright: 0.4 }));
     for (let i = 0; i < 6; i++) tone({ at: 0.9 + i * 0.07, freq: 2093 * (1 + (i % 3) * 0.25), length: 0.4, gain: 0.02, bright: 0 });
   },
+  /** The finished Pal comes alive: a springy boing as it jumps, a whirl up as it spins, a little bump as it lands. */
+  alive() {
+    [220, 330, 495, 660].forEach((freq, i) => tone({ at: i * 0.05, freq, length: 0.25, gain: 0.05, type: 'triangle', bright: 0.2 }));
+    [784, 988, 1175, 1568].forEach((freq, i) => tone({ at: 0.45 + i * 0.06, freq, length: 0.3, gain: 0.035, bright: 0.3 }));
+    tone({ at: 1.35, freq: 130, length: 0.2, gain: 0.1, bright: 0 });
+  },
   /** Glitter: a few tiny bells on top of the paint. */
   twinkle() {
     [2093, 2637, 3136, 2349].forEach((freq, i) => tone({ at: 0.05 + i * 0.07, freq, length: 0.35, gain: 0.025, bright: 0 }));

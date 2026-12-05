@@ -15,7 +15,7 @@ const OTHER_TOOLS = {
  * shapes (a little house: they stay where they're put), the Pal stickers (a Pal's face: they can be moved) and the
  * bucket (fills a closed shape, or the background).
  */
-export function ToolRack({ tool, others, onTool }) {
+export function ToolRack({ tool, others, canMirror = false, onTool }) {
   return (
     <div className="tool-rack" role="radiogroup" aria-label="Tools">
       <div className="tool-column">
@@ -31,6 +31,17 @@ export function ToolRack({ tool, others, onTool }) {
             <span className="size-dot" style={{ '--dot': `${6 + size * 6}px` }} />
           </button>
         ))}
+        {/* The mirror (a butterfly): on, a crayon line is drawn on both halves of the sheet at once. */}
+        {canMirror && (
+          <button
+            className={`tool size mirror ${tool.mirror ? 'on' : ''}`}
+            aria-pressed={Boolean(tool.mirror)}
+            onClick={() => onTool({ ...tool, kind: 'draw', mirror: !tool.mirror })}
+            aria-label="Mirror: draw on both sides at once"
+          >
+            <Butterfly />
+          </button>
+        )}
       </div>
       <div className="tool-column">
         {others.map((kind) => (
@@ -47,6 +58,17 @@ export function ToolRack({ tool, others, onTool }) {
         ))}
       </div>
     </div>
+  );
+}
+
+function Butterfly() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 24C18 10 6 8 6 18c0 6 8 8 18 6zM24 24c6-14 18-16 18-6 0 6-8 8-18 6z" fill="#f49ab4" stroke="#4a3426" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M24 25c-8 2-14 8-10 13 3 3 8-2 10-9zM24 25c8 2 14 8 10 13-3 3-8-2-10-9z" fill="#ffd25e" stroke="#4a3426" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M24 14v24" stroke="#4a3426" strokeWidth="3" strokeLinecap="round" />
+      <path d="M24 14l-4-6M24 14l4-6" stroke="#4a3426" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }
 

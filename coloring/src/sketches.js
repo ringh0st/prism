@@ -1,6 +1,8 @@
 /**
  * Free drawings on a blank sheet: each is a list of marks on a 800×1000 sheet (so it can be redrawn at any size,
- * replayed, taken back mark by mark, and stays small to keep). A mark is a crayon line { c, w, p }, a sticker
+ * replayed, taken back mark by mark, and stays small to keep). A mark is a crayon line { c, w, p } (drawn with an
+ * Apple Pencil it also has `q`, how hard it pressed at each point, 1-9: the line is thicker where it pressed; drawn
+ * with the mirror on, `m: 1`: it is drawn twice, mirrored across the middle of the sheet), a sticker
  * { t: 'stamp', s, c, x, y, w, h } (older ones have one `size`), a bucket fill from a point { t: 'fill', c, x, y }
  * (it fills up to the lines drawn before it), or, in older drawings, a whole background { t: 'bg', c }.
  * Pure functions, no DOM.
@@ -58,13 +60,20 @@ export function drawStrokes(context, strokes, width, { paint = (_, color) => col
     }
     if (mark.t === 'stamp') stamp(context, mark, scale);
     else if (mark.t === 'fill') fill(context, mark, scale, strokes.slice(0, i));
-    else drawStroke(context, steps <= left ? mark : { ...mark, p: mark.p.slice(0, Math.max(2, Math.floor(left) * 2)) }, scale, 0, paint);
+    else drawStroke(context, steps <= left ? mark : { ...mark, p: mark.p.slice(0, Math.max(2, Math.floor(left) * 2)), q: mark.q?.slice(0, Math.max(1, Math.floor(left))) }, scale, 0, paint);
     left -= steps;
   }
 }
 
+/** How wide a pencil line is where it pressed `q` (1 light … 9 hard): from about half to one and a half times. */
+export const pressedWidth = (w, q) => w * (0.4 + (q / 9) * 1.1);
+
+/** The pressure of a pointer as 1-9 (a finger or a mouse has none: null). */
+export const pressureOf = (event) => (event.pointerType === 'pen' && event.pressure > 0 ? Math.max(1, Math.min(9, Math.round(event.pressure * 9))) : null);
+
 /** One crayon line, or its newest bit when `from` (a point index) is given. */
-export function drawStroke(context, { c, w, p }, scale, from = 0, paint = (_, color) => color) {
+export function drawStroke(context, { c, w, p, q, m }, scale, from = 0, paint = (_, color) => color) {
+  if (m) drawStroke(context, { c, w, q, p: p.map((v, i) => (i % 2 ? v : SKETCH_W - v)) }, scale, from, paint);
   context.lineCap = 'round';
   context.lineJoin = 'round';
   context.strokeStyle = paint(context, c);
@@ -72,8 +81,19 @@ export function drawStroke(context, { c, w, p }, scale, from = 0, paint = (_, co
   context.lineWidth = w * scale;
   if (p.length === 2) {
     context.beginPath();
-    context.arc(p[0] * scale, p[1] * scale, (w * scale) / 2, 0, Math.PI * 2);
+    context.arc(p[0] * scale, p[1] * scale, ((q ? pressedWidth(w, q[0]) : w) * scale) / 2, 0, Math.PI * 2);
     context.fill();
+    return;
+  }
+  if (q) {
+    // A pencil line: each bit as wide as the pencil pressed there (round ends keep the joins smooth).
+    for (let i = Math.max(2, from); i < p.length; i += 2) {
+      context.lineWidth = pressedWidth(w, (q[i / 2 - 1] + q[i / 2]) / 2) * scale;
+      context.beginPath();
+      context.moveTo(p[i - 2] * scale, p[i - 1] * scale);
+      context.lineTo(p[i] * scale, p[i + 1] * scale);
+      context.stroke();
+    }
     return;
   }
   context.beginPath();

@@ -171,3 +171,32 @@ export function labelParts(svg, name, count) {
     el.setAttribute('aria-label', `${name}, part ${part + 1} of ${count}`);
   }
 }
+
+/** Where every Pal's eyes are on the shared 100×100 stage. */
+const EYES = [
+  [39, 51],
+  [61, 51],
+];
+
+/**
+ * Marks a Pal's eyes (the dark eye and its little shine) so a finished page can blink: each part gets the class
+ * `eye` and turns around its eye's middle. Pals with closed eyes (sleepy Dozy) have none and just breathe.
+ */
+export function markEyes(svg) {
+  for (const el of svg.querySelectorAll('circle, ellipse, path')) {
+    if (el.dataset.r != null) continue;
+    let box;
+    try {
+      box = el.getBBox();
+    } catch {
+      continue;
+    }
+    if (box.width > 16 || box.height > 18) continue;
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const eye = EYES.find(([x, y]) => Math.hypot(cx - x, cy - y) < 6.5);
+    if (!eye) continue;
+    el.classList.add('eye');
+    el.style.transformOrigin = `${eye[0]}px ${eye[1]}px`;
+  }
+}

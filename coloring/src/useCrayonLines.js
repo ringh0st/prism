@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { SIZES, SKETCH_W, drawStroke } from './sketches.js';
+import { SIZES, SKETCH_W, drawStroke, pressureOf } from './sketches.js';
 import { crayonRub } from './audio.js';
 import { crayonPaint } from './crayonTexture.js';
 
@@ -14,7 +14,15 @@ import { crayonPaint } from './crayonTexture.js';
  * page: the picture's square is the holder, the whole sheet of paper the surface), so the child can paint
  * anywhere on the paper while the marks still line up with the picture everywhere else.
  */
-export function useCrayonLines({ holder, surface = holder, canvas, size, pickColor, redraw, onLine, onTap }) {
+/**
+ * Apple Pencil: once a pencil is drawing, a hand resting on the screen doesn't draw. Touches are left out while a
+ * pencil was used in the last little while (a child who puts the pencil down draws with a finger again soon after).
+ */
+const PEN_KEEPS_MS = 12000;
+let penUsedAt = -Infinity;
+const isPalm = (event) => event.pointerType === 'touch' && performance.now() - penUsedAt < PEN_KEEPS_MS;
+
+export function useCrayonLines({ holder, surface = holder, canvas, size, isMirrored = false, pickColor, redraw, onLine, onTap }) {
   const line = useRef(null);
   const geometry = useRef({ x: 0, y: 0, width: 1 }); // where the holder sits on the canvas, in canvas pixels
   const carry = useRef(null);
@@ -91,6 +99,8 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, pickCol
   };
   const onPointerDown = (event) => {
     if (event.button > 0 || line.current) return;
+    if (event.pointerType === 'pen') penUsedAt = performance.now();
+    else if (isPalm(event)) return;
     const point = toSheet(event);
     const taken = onTap?.(point, event);
     if (taken) {
@@ -101,7 +111,8 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, pickCol
       return;
     }
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    line.current = { id: event.pointerId, stroke: { c: pickColor(), w: SIZES[size], p: point }, at: performance.now() };
+    const pressed = pressureOf(event);
+    line.current = { id: event.pointerId, stroke: { c: pickColor(), w: SIZES[size], p: point, ...(pressed ? { q: [pressed] } : {}), ...(isMirrored ? { m: 1 } : {}) }, at: performance.now() };
     crayonRub.start();
     crayonRub.speed(0.3);
     paintNow();
@@ -115,6 +126,10 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, pickCol
     const far = Math.hypot(x - p.at(-2), y - p.at(-1));
     if (far < 3) return;
     p.push(x, y);
+    if (d.stroke.q) {
+      d.stroke.q.push(pressureOf(event) ?? d.stroke.q.at(-1));
+      penUsedAt = performance.now();
+    }
     const now = performance.now();
     crayonRub.speed(far / Math.max(8, now - d.at));
     d.at = now;

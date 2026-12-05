@@ -39,6 +39,7 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
     holder,
     canvas: canvasRef,
     size: tool.size,
+    isMirrored: Boolean(tool.mirror),
     pickColor,
     redraw: (context, width) => {
       drawStrokes(context, strokesRef.current, width, { ...marks, limit: replay.current?.limit ?? Infinity, skip: carried.current?.index ?? -1 });
@@ -143,6 +144,8 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
     <div ref={holder} className={`sheet-paper lifted blank ${tool.kind === 'draw' ? '' : 'stamping'}`} {...handlers}>
       <Tape color="#9fd3c7" />
       <canvas ref={canvasRef} className="sketch-canvas" aria-label="A blank sheet to draw on" />
+      {/* With the mirror on, a dotted line down the middle shows where the drawing is mirrored. */}
+      {tool.mirror && tool.kind === 'draw' && <div className="mirror-line" aria-hidden="true" />}
       <div className="grain" aria-hidden="true" />
     </div>
   );
