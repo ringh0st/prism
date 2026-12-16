@@ -1,8 +1,8 @@
-// Credits diamonds for an in-app purchase made in the iPhone app. The app sends only the App Store transaction id;
+// Credits diamonds (Lumipals) or goo (Slime Merge) for an in-app purchase made in an iPhone app. The app sends only the App Store transaction id;
 // this function asks Apple what was really bought (and by whom) before adding anything. Requires a signed-in player.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders, json, requireEnv } from '../_shared/http.ts';
-import { APPLE_BUNDLE_ID, fetchAppleTransaction, orderIdFor, PACK_FOR_PRODUCT } from '../_shared/appStore.ts';
+import { APPLE_BUNDLE_ID, fetchAppleTransaction, orderIdFor, PACKS_OF_APP } from '../_shared/appStore.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -18,12 +18,15 @@ Deno.serve(async (req) => {
     const { data: caller } = await asCaller.auth.getUser();
     if (!caller?.user) return json({ error: 'Sign in first' }, 401);
 
-    const { transactionId } = await req.json().catch(() => ({}));
+    // Which app is asking (Lumipals when not said: its app sends only the transaction id).
+    const { transactionId, bundleId = APPLE_BUNDLE_ID } = await req.json().catch(() => ({}));
     if (typeof transactionId !== 'string' || !/^\d{1,32}$/.test(transactionId)) return json({ error: 'Unknown purchase' }, 400);
+    const products = typeof bundleId === 'string' && Object.hasOwn(PACKS_OF_APP, bundleId) ? PACKS_OF_APP[bundleId] : null;
+    if (!products) return json({ error: 'Unknown purchase' }, 400);
 
-    const transaction = await fetchAppleTransaction(transactionId);
-    const packId = transaction ? PACK_FOR_PRODUCT[transaction.productId] : undefined;
-    if (!transaction || transaction.bundleId !== APPLE_BUNDLE_ID || !packId) return json({ error: 'Unknown purchase' }, 400);
+    const transaction = await fetchAppleTransaction(transactionId, bundleId);
+    const packId = transaction ? products[transaction.productId] : undefined;
+    if (!transaction || transaction.bundleId !== bundleId || !packId) return json({ error: 'Unknown purchase' }, 400);
     if (transaction.revocationDate) return json({ error: 'This purchase was refunded' }, 409);
 
     // The app stamps each purchase with the buyer's account id; the diamonds always go to that account, whoever

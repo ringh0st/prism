@@ -171,3 +171,5 @@ Slime Merge (slime.lumipals.app) sells goo through this same checkout and the sa
 4. Test in test mode with the card `4242 4242 4242 4242`. The goo appears in Slime Merge's shop within a few seconds of coming back.
 
 A pack whose price ID isn't set yet shows "That pack is not available" and nothing is charged. A full refund in Stripe takes the goo back.
+
+**In the iPhone app** (Slime Merge 1.33.0) the packs are Apple in-app purchases, checked by the same `apple-purchase` and `apple-notifications` functions as the Lumipals diamonds: the app sends its bundle id (`com.ringh0st.slimemerge`) with the transaction id, and `GOO_PACK_FOR_PRODUCT` in `supabase/functions/_shared/appStore.ts` maps its products to the goo packs (keep it in step with `APPLE_GOO_PRODUCTS` in slime-merge's `src/applePurchases.js`). The same In-App Purchase key serves both apps. The App Store Connect steps are in slime-merge's APP_STORE.md.
