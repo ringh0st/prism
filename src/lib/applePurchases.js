@@ -19,15 +19,21 @@ export const APPLE_PRODUCT_IDS = {
 };
 
 // The StoreKit plugin is only loaded in the app, and only when the Shop needs it.
+// The plugin is never returned from an async function or awaited itself: Capacitor's plugin object answers every
+// property, `then` too, so `await store` waits forever (Slime Merge's Shop hung this way).
 let store = null;
-async function appStore() {
-  if (!store) {
+let connecting = null;
+function connectAppStore() {
+  connecting ??= (async () => {
     const { NativePurchases } = await import('@capgo/native-purchases');
     // Nothing is marked as delivered until our server has added the diamonds.
     await NativePurchases.configure({ autoFinishTransactions: false });
     store = NativePurchases;
-  }
-  return store;
+  })().catch((error) => {
+    connecting = null;
+    throw error;
+  });
+  return connecting;
 }
 
 /** Has the server add the diamonds for a paid transaction, then tells Apple it was delivered. */
@@ -35,12 +41,14 @@ async function deliver(transactionId) {
   const { data, error } = await supabase.functions.invoke('apple-purchase', { body: { transactionId } });
   if (error || !data?.granted)
     throw new EconomyError('Your payment went through, but the diamonds are late. They’ll arrive when you open the app again.');
-  await (await appStore()).finishTransaction({ transactionId });
+  await connectAppStore();
+  await store.finishTransaction({ transactionId });
 }
 
 /** Each pack's price as the App Store shows it in the player's own currency: { 'diamonds-10': '0,99 €', … }. */
 export async function fetchApplePrices() {
-  const { products } = await (await appStore()).getProducts({ productIdentifiers: Object.values(APPLE_PRODUCT_IDS) });
+  await connectAppStore();
+  const { products } = await store.getProducts({ productIdentifiers: Object.values(APPLE_PRODUCT_IDS) });
   const priceOf = Object.fromEntries(products.map((product) => [product.identifier, product.priceString]));
   return Object.fromEntries(Object.entries(APPLE_PRODUCT_IDS).map(([packId, productId]) => [packId, priceOf[productId]]));
 }
@@ -50,10 +58,10 @@ export async function fetchApplePrices() {
  * @returns {Promise<boolean>} false when the player closed the sheet without buying
  */
 export async function buyDiamondPackInApp(packId, userId) {
-  const shop = await appStore();
+  await connectAppStore();
   let transaction;
   try {
-    transaction = await shop.purchaseProduct({
+    transaction = await store.purchaseProduct({
       productIdentifier: APPLE_PRODUCT_IDS[packId],
       quantity: 1,
       // Stamps the purchase with the buyer's account, so the server credits the right player.
@@ -73,7 +81,8 @@ export async function buyDiamondPackInApp(packId, userId) {
  * @returns {Promise<number>} how many were delivered
  */
 export async function deliverWaitingApplePurchases() {
-  const { transactions } = await (await appStore()).getUnfinishedTransactions();
+  await connectAppStore();
+  const { transactions } = await store.getUnfinishedTransactions();
   let delivered = 0;
   for (const transaction of transactions) {
     if (!Object.values(APPLE_PRODUCT_IDS).includes(transaction.productIdentifier)) continue;
